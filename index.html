@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equipo de Dolor · Dashboard de seguimiento</title>
+<style>
+:root{
+  color-scheme: light;
+  --page:#f6f5f8; --surface:#ffffff; --surface-2:#faf9fc; --ink:#121117; --ink-2:#4f4d58; --muted:#85838d;
+  --line:#e6e4ec; --line-2:#d2cfdb; --brand:#4a2a7a; --brand-2:#6b46a8; --brand-soft:#efe9f7; --brand-ink:#ffffff;
+  --good:#0a7d0a; --warn:#9a6700; --bad:#b42323; --shadow:0 1px 2px rgba(20,10,40,.05),0 4px 16px rgba(20,10,40,.04);
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --page:#0f0e12; --surface:#1a1a1f; --surface-2:#202026; --ink:#f0eff4; --ink-2:#c3c1cc; --muted:#8c8a95;
+  --line:#2c2b33; --line-2:#3a3943; --brand:#3a2263; --brand-2:#a487d6; --brand-soft:#2a2238; --brand-ink:#ffffff;
+  --good:#3fbf3f; --warn:#e3a72a; --bad:#ef6b6b; --shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1360px;margin:0 auto;padding:0 20px 48px}
+header.top{background:var(--brand);color:var(--brand-ink)}
+header.top .wrap{display:flex;align-items:center;gap:16px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
+.brandlogo{background:#fff;border-radius:10px;padding:4px 10px;display:flex;align-items:center;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.brandlogo img{height:50px;width:auto;display:block}
+.titles{padding-left:4px}
+.titles h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.1px}
+.titles p{margin:2px 0 0;font-size:12.5px;opacity:.82}
+.actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:13px;font-weight:550;white-space:nowrap}
+.btn:hover{border-color:var(--brand-2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--brand-2);border-color:var(--brand-2);color:#fff}
+header .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff}
+header .btn:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.5)}
+header .btn.primary{background:#fff;color:var(--brand);border-color:#fff}
+:root[data-theme="dark"] header .btn.primary{color:#3a2263}
+.btn svg{width:15px;height:15px;flex:none}
+.btn.sm{padding:4px 8px;font-size:12px;border-radius:6px}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink-2)}
+.btn.ghost:hover{background:var(--surface-2);border-color:var(--line)}
+.filebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 0 0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 10px;font-size:12px;color:var(--ink-2)}
+.chip b{color:var(--ink);font-weight:600}
+.chip button{border:0;background:transparent;cursor:pointer;color:var(--muted);padding:0 4px;font-size:14px;line-height:1}
+.filters{position:sticky;top:0;z-index:20;background:var(--page);padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:18px}
+.filters .row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.f input,.f select{background:var(--surface);border:1px solid var(--line-2);border-radius:7px;padding:6px 8px;font-size:13px;min-height:33px}
+.f input[type=number]{width:70px}.f input.breaks{width:120px}
+.check{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);min-height:33px;cursor:pointer}
+.check input{accent-color:var(--brand-2);width:15px;height:15px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.brandlogo img{height:26px}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi .k{font-size:12px;color:var(--ink-2);font-weight:550}
+.kpi .v{font-size:28px;font-weight:650;margin:4px 0 2px;letter-spacing:-.5px}
+.kpi .v small{font-size:14px;font-weight:500;color:var(--ink-2);margin-left:3px;letter-spacing:0}
+.kpi .s{font-size:12px;color:var(--muted)}
+.kpi .s i{font-style:normal;display:inline-block;width:8px;height:8px;border-radius:2px;margin:0 4px 0 2px;vertical-align:0}
+section.block{margin:26px 0 8px}
+section.block>h2{font-size:15px;margin:0 0 4px;font-weight:650;display:flex;align-items:center;gap:8px}
+section.block>h2 .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--brand-soft);color:var(--brand-2);font-size:12px}
+section.block>p.lead{margin:0 0 12px;color:var(--ink-2);font-size:13px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}.c3{grid-column:span 3}
+@media (max-width:1050px){.c8,.c7,.c6,.c5,.c4,.c3{grid-column:span 12}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px;box-shadow:var(--shadow);min-width:0}
+.card .hd{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.card .hd h3{margin:0;font-size:14px;font-weight:620}
+.card .hd p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.card .hd .tools{margin-left:auto;display:flex;gap:4px;flex:none}
+.chartbox{position:relative;height:300px}
+.chartbox.tall{height:360px}.chartbox.short{height:250px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink-2);margin:0 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.modpick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.modpick label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);border-radius:999px;padding:3px 10px 3px 8px;font-size:12px;cursor:pointer;color:var(--ink-2);user-select:none}
+.modpick input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.modpick label i{width:10px;height:10px;border-radius:3px;opacity:.35}
+.modpick label.on{border-color:var(--ink-2);color:var(--ink)}
+.modpick label.on i{opacity:1}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600;background:var(--surface)}
+table.t tr.tot td{font-weight:650}
+table.t td.l,table.t th.l{text-align:left}
+.tablewrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}
+.tablewrap table.t th{position:sticky;top:0;z-index:1;cursor:pointer}
+.tablewrap table.t td.wrap{white-space:normal;min-width:220px;max-width:360px;color:var(--ink-2)}
+.datatable{margin-top:8px;display:none}
+.datatable.show{display:block}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid var(--line-2);color:var(--ink-2)}
+.pill.on{border-color:transparent;background:var(--brand-soft);color:var(--brand-2)}
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}
+.ins{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brand-2);border-radius:10px;padding:10px 14px}
+.ins h4{margin:0 0 3px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--brand-2)}
+.ins p{margin:0;font-size:13px;color:var(--ink)}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.toolbar input,.toolbar select{background:var(--surface);border:1px solid var(--line-2);border-radius:7px;padding:6px 9px;font-size:13px}
+.toolbar input{min-width:240px}
+.muted{color:var(--muted)}
+ul.dq{margin:0;padding-left:18px;font-size:12.5px;color:var(--ink-2)}ul.dq li{margin:3px 0}ul.dq b{color:var(--ink)}
+.method{font-size:12.5px;color:var(--ink-2);columns:2 340px;column-gap:28px}.method p{margin:0 0 8px;break-inside:avoid}
+.empty{margin:48px auto;max-width:720px;text-align:center}
+.drop{border:2px dashed var(--line-2);border-radius:16px;padding:44px 24px;background:var(--surface);cursor:pointer;transition:.15s}
+.drop.over{border-color:var(--brand-2);background:var(--brand-soft)}
+.drop h2{margin:10px 0 6px;font-size:20px}.drop p{margin:0;color:var(--ink-2)}
+.spec{margin-top:18px;text-align:left;font-size:12.5px;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.spec code{background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:12px}
+.privacy{display:flex;gap:8px;align-items:center;justify-content:center;font-size:12px;color:var(--muted);margin-top:12px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:#1d1b24;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hidden{display:none!important}
+.busy{position:fixed;inset:0;background:rgba(10,5,20,.35);display:grid;place-items:center;z-index:90}
+.busy div{background:var(--surface);padding:16px 22px;border-radius:12px;font-weight:600;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+#exportStage{position:fixed;left:-99999px;top:0;width:1600px;height:900px}
+.menuwrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:60;background:var(--surface);border:1px solid var(--line-2);border-radius:10px;box-shadow:0 10px 30px rgba(20,10,40,.18);padding:6px;width:300px}
+.menu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;border:0;background:transparent;border-radius:7px;padding:8px 10px;cursor:pointer;color:var(--ink)}
+.menu button:hover{background:var(--brand-soft)}
+.menu button b{font-size:13px;font-weight:600}.menu button span{font-size:12px;color:var(--muted)}
+footer{margin-top:28px;font-size:12px;color:var(--muted);text-align:center}
+.empty{padding:40px 8px;text-align:center;margin:0}
+.mpick{display:flex;flex-wrap:wrap;gap:6px 8px;margin:4px 0 14px;align-items:center}
+.mpick label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);border-radius:999px;padding:4px 11px 4px 8px;font-size:12.5px;cursor:pointer;color:var(--ink-2);background:var(--surface);transition:background-color .15s,border-color .15s}
+.mpick label:has(input:checked){border-color:var(--brand-2);background:var(--brand-soft);color:var(--ink)}
+.mpick input{accent-color:var(--brand-2);margin:0}
+.mpick .lnk{border:0;background:none;color:var(--brand-2);font-size:12.5px;font-weight:600;cursor:pointer;padding:4px 6px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.mmini{border:1px solid var(--line);border-radius:10px;padding:10px 12px 6px;background:var(--surface)}
+.mmini h4{margin:0;font-size:12.5px;font-weight:650}
+.mmini p{margin:1px 0 4px;font-size:11.5px;color:var(--muted)}
+.mmini .box{position:relative;height:150px}
+.seg{display:inline-flex;gap:0}.seg .btn{border-radius:0}.seg .btn:first-child{border-radius:6px 0 0 6px}.seg .btn:last-child{border-radius:0 6px 6px 0;margin-left:-1px}
+.seg .btn.on{background:var(--brand-soft);border-color:var(--brand-2);color:var(--brand-2);position:relative}
+#epTable tbody tr[data-key]{cursor:pointer}
+#epTable tbody tr[data-key]:focus-visible{outline:2px solid var(--brand-2);outline-offset:-2px}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(15,10,25,.45);display:flex;justify-content:flex-end}
+.sheet{background:var(--page);width:min(1040px,100%);height:100%;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.2)}
+.sheet-hd{display:flex;gap:12px;align-items:flex-start;padding:18px 22px;background:var(--surface);border-bottom:1px solid var(--line)}
+.sheet-hd h3{margin:0;font-size:18px}.sheet-hd p{margin:4px 0 0;font-size:12.5px;color:var(--ink-2)}
+.sheet-hd .btn{margin-left:auto}
+.sheet-bd{overflow:auto;padding:16px 22px 32px}
+.sheet-bd h4{font-size:13.5px;margin:22px 0 8px}
+.pt-dx{font-size:13px;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.pt-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11.5px;color:var(--ink-2);margin-bottom:8px;align-items:center}
+.pt-legend .cell{display:inline-block;vertical-align:middle}
+.pt-tl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px}
+.pt-tl table{border-collapse:separate;border-spacing:2px;font-size:11px}
+.pt-tl th{font-weight:600;color:var(--muted);min-width:22px;text-align:center;line-height:1.15}
+.pt-tl td{text-align:center;padding:0}
+.pt-tl td.lab{text-align:left;white-space:nowrap;padding-right:8px;color:var(--ink-2);font-weight:600;position:sticky;left:0;background:var(--surface);z-index:1}
+.pt-tl .we{background:var(--surface-2)}
+.cell{display:inline-grid;place-items:center;width:20px;height:18px;border-radius:3px;font-size:10px;font-weight:700;color:#fff}
+.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+.eva{display:inline-grid;place-items:center;width:20px;height:18px;border:2px solid;border-radius:4px;font-weight:700;color:var(--ink)}
+.st{font-weight:700;font-size:10px}
+.pt-notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pt-notes li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:12.5px}
+.pt-notes li.same{padding:6px 12px;background:transparent}
+.pt-notes .nd{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:3px}
+.pt-notes .nt{color:var(--ink-2);white-space:pre-wrap}
+.btn.on{background:var(--brand-soft);border-color:var(--brand-2);color:var(--brand-2)}
+.btn:focus-visible,.f input:focus-visible,.f select:focus-visible,.check input:focus-visible,.modpick label:focus-within{outline:2px solid var(--brand-2);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+@media print{header .actions,.filebar,.card .hd .tools,.modpick,.toast,.busy{display:none!important}.filters{position:static}.card,.kpi,.ins{box-shadow:none;break-inside:avoid}body{background:#fff}}
+/* ---------- pulido visual (impeccable · polish) ---------- */
+::selection{background:var(--brand-soft);color:var(--ink)}
+html{scrollbar-color:var(--line-2) transparent;accent-color:var(--brand-2);caret-color:var(--brand-2)}
+.btn,.chip button,.modpick label,.f input,.f select,.toolbar input,.toolbar select{transition:background-color .15s ease-out,border-color .15s ease-out,color .15s ease-out}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.f input:hover,.f select:hover,.toolbar input:hover,.toolbar select:hover{border-color:var(--muted)}
+/* filtros: panel ordenado; casillas en su propia fila */
+.filters{padding:14px 0 16px}
+.filters .row{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+.filters .checks{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 22px}
+.filters .check{min-height:auto}
+.f input[type=date]{width:158px}
+@media (max-width:700px){.filters{position:static}.filters .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.filters .checks{grid-column:1/-1;flex-direction:column}.f input,.f select,.f input.breaks,.f input[type=number],.f input[type=date]{width:100%}}
+/* KPI: jerarquía más clara */
+.kpis{gap:12px}
+.kpi{padding:16px 18px}
+.kpi .k{color:var(--muted);font-size:12.5px}
+.kpi .v{font-size:30px;margin:6px 0 4px;letter-spacing:-.6px}
+.kpi .s{color:var(--ink-2)}
+/* secciones: sin numeración decorativa, más aire antes de cada título */
+section.block{margin:40px 0 8px}
+section.block>h2{font-size:17px;letter-spacing:-.1px;margin-bottom:4px}
+section.block>h2 .n{display:none}
+section.block>p.lead{max-width:75ch;margin-bottom:14px}
+/* hallazgos: un panel con divisores en vez de tarjetas con franja lateral */
+.insights{gap:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.ins{border:0;border-radius:0;background:transparent;padding:14px 18px 16px;box-shadow:1px 0 0 var(--line),0 1px 0 var(--line)}
+.ins h4{text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:650;color:var(--ink);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.ins h4::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--brand-2);flex:none}
+.ins p{color:var(--ink-2);line-height:1.5}
+/* tarjetas y tablas */
+.card .hd h3{font-size:14.5px}
+.card .hd p{color:var(--ink-2)}
+table.t tbody tr:hover td{background:var(--surface-2)}
+.tablewrap table.t th:hover{color:var(--ink)}
+.chip{padding:4px 6px 4px 12px}
+.ins:last-child{box-shadow:1px 0 0 var(--line)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brandlogo"><img id="brandLogo" alt="Equipo Dolor UC"></div>
+    <div class="titles"><h1>Equipo de Dolor · Dashboard de seguimiento</h1><p id="subtitle">Carga los censos diarios en Excel para comenzar</p></div>
+    <div class="actions">
+      <button class="btn primary" id="btnLoad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Cargar Excel</button>
+      <button class="btn" id="btnXlsx" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4zM4 10h16M10 4v16"/></svg>Exportar Excel</button>
+      <button class="btn" id="btnPdf" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6zM14 2v6h6"/></svg>Informe PDF</button>
+      <div class="menuwrap">
+        <button class="btn" id="btnZip" disabled aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3zM3 15l5-5 4 4 3-3 6 6"/></svg>Gráficos (PNG) <span style="font-size:10px;opacity:.8">▼</span></button>
+        <div class="menu hidden" id="pngMenu" role="menu">
+          <button role="menuitem" id="pngSep"><b>Descargar por separado</b><span>Un archivo PNG por gráfico. Se abren directo en Windows.</span></button>
+          <button role="menuitem" id="pngZip"><b>Descargar en ZIP</b><span>Todos juntos. En Windows, primero “Extraer todo” y luego abrir.</span></button>
+        </div>
+      </div>
+      <button class="btn" id="btnTheme" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button>
+    </div>
+  </div>
+</header>
+<input type="file" id="file" accept=".xlsx,.xlsm" multiple class="hidden">
+
+<main class="wrap">
+  <div id="empty" class="empty">
+    <div class="drop" id="drop">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--brand-2)"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>
+      <h2>Arrastra aquí los Excel del censo diario</h2>
+      <p>o haz clic para seleccionarlos. Puedes cargar varios meses a la vez: se consolidan y se eliminan duplicados.</p>
+    </div>
+    <div class="spec">
+      <b>Estructura esperada</b> (la misma del archivo de octubre): una hoja por día con nombre <code>DDMM</code> (p. ej. <code>0110</code>, <code>25-10</code>), fecha en la fila 3 y encabezados
+      <code>CAMA · NOMBRE · EDAD · RUT · DIAGNÓSTICO · FECHA INST · PCA · FOLIO/FONO · OBSERVACIONES</code>. Las filas combinadas <code>LLAMADO</code> y <code>SOS</code> separan las secciones (hospitalizados, seguimiento telefónico y SOS).
+    </div>
+    <div class="privacy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Los archivos se procesan solo en tu navegador: no se envían a ningún servidor.</div>
+  </div>
+
+  <div id="dash" class="hidden">
+    <div class="filebar" id="filebar"></div>
+    <div class="filters">
+      <div class="row">
+        <div class="f"><label for="fFrom">Desde</label><input type="date" id="fFrom"></div>
+        <div class="f"><label for="fTo">Hasta</label><input type="date" id="fTo"></div>
+        <div class="f"><label for="fBreaks">Cortes de rangos (días)</label><input class="breaks" id="fBreaks" value="2,4,7,14" title="Límite superior de cada rango, separados por coma"></div>
+        <div class="f"><label for="fMetric">Duración medida como</label><select id="fMetric"><option value="dias">Días desde instalación</option><option value="diasCenso">Días presentes en censo</option></select></div>
+        <div class="f"><label for="fGap">Nuevo episodio si ausente &gt;</label><input type="number" id="fGap" value="3" min="1" max="30"></div>
+        <div class="checks">
+        <label class="check"><input type="checkbox" id="fOngoing"> Excluir episodios en curso</label>
+        <label class="check"><input type="checkbox" id="fSOS"> Contar lista SOS en duraciones</label>
+        <label class="check"><input type="checkbox" id="fAnon"> Anonimizar (iniciales, sin RUT)</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <section class="block"><h2><span class="n">★</span>Hallazgos clave</h2><p class="lead">Conclusiones generadas automáticamente a partir de los datos y filtros actuales.</p><div class="insights" id="insights"></div></section>
+
+    <section class="block" id="secMonthly">
+      <h2><span class="n">◷</span>Evolución mensual</h2>
+      <p class="lead" id="mLead"></p>
+      <div class="grid">
+        <div class="card c12">
+          <div class="hd"><div><h3>Indicadores por mes</h3><p id="mSub">Marca los indicadores que quieres comparar</p></div>
+            <div class="tools seg" role="group" aria-label="Tipo de vista"><button class="btn sm on" data-mview="sep" aria-pressed="true">Separados</button><button class="btn sm" data-mview="idx" aria-pressed="false">Juntos (índice)</button></div></div>
+          <div class="mpick" id="mPick"></div>
+          <div class="mgrid" id="mGrid"></div>
+          <div class="chartbox" id="mIdxBox"><canvas id="mIdx" role="img" aria-label="Indicadores seleccionados indexados al primer mes"></canvas></div>
+          <p class="empty muted hidden" id="mChartEmpty">Los gráficos aparecen cuando hay al menos dos meses con 15 días de censo o más. Marca indicadores igual: quedan guardados para cuando cargues otro mes.</p>
+        </div>
+        <div class="card c12">
+          <div class="hd"><div><h3>Tabla de indicadores por mes</h3><p id="mNote"></p></div></div>
+          <div style="overflow:auto"><table class="t" id="mTable"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2><span class="n">1</span>PCA por rangos de días</h2>
+      <p class="lead">Porcentaje de episodios de cada modalidad según su duración. Cada paciente-modalidad es un episodio; si deja de aparecer más de los días indicados en el filtro, una nueva aparición cuenta como episodio nuevo.</p>
+      <div class="grid">
+        <div class="card c7" data-chart="rangos"></div>
+        <div class="card c5" data-chart="duracion"></div>
+        <div class="card c12">
+          <div class="hd"><div><h3>Tabla de rangos por modalidad</h3><p>n episodios y porcentaje dentro de cada modalidad</p></div><div class="tools"><button class="btn sm" id="copyRange">Copiar tabla</button></div></div>
+          <div style="overflow:auto"><table class="t" id="rangeTable"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2><span class="n">2</span>Actividad diaria</h2>
+      <p class="lead">Carga de trabajo del equipo por día y dispositivos activos.</p>
+      <div class="grid">
+        <div class="card c12" data-chart="censo"></div>
+        <div class="card c8" data-chart="dispositivos"></div>
+        <div class="card c4" data-chart="ingresos"></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2><span class="n">3</span>Perfil de pacientes</h2>
+      <p class="lead">Pacientes únicos. La categoría diagnóstica se asigna automáticamente por palabras clave del diagnóstico registrado.</p>
+      <div class="grid">
+        <div class="card c6" data-chart="edad"></div>
+        <div class="card c6" data-chart="diagnostico"></div>
+        <div class="card c12" data-chart="dxpca"></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2><span class="n">4</span>Seguimiento telefónico (elastoméricas ambulatorias)</h2>
+      <p class="lead">Registros de la sección LLAMADO. El estado y la EVA se extraen del texto de observaciones.</p>
+      <div class="grid">
+        <div class="card c5" data-chart="llamados"></div>
+        <div class="card c4" data-chart="eva"></div>
+        <div class="card c3" data-chart="sedes"></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2><span class="n">5</span>Analgesia multimodal e intervenciones</h2>
+      <p class="lead">Pacientes con al menos una mención en observaciones. Se excluyen menciones negadas (“sin necesidad de tramadol”). Es un piso: lo no escrito no se cuenta.</p>
+      <div class="grid">
+        <div class="card c7" data-chart="adyuvantes"></div>
+        <div class="card c5" data-chart="procedimientos"></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2><span class="n">6</span>Detalle de episodios</h2>
+      <div class="card">
+        <div class="toolbar">
+          <input id="epSearch" placeholder="Buscar paciente, RUT o diagnóstico…">
+          <select id="epMod"><option value="">Todas las modalidades</option></select>
+          <select id="epRange"><option value="">Todos los rangos</option></select>
+          <span class="muted" id="epCount"></span>
+          <span class="muted" style="margin-left:auto">Haz clic en una fila para ver la ficha del paciente</span>
+        </div>
+        <div class="tablewrap"><table class="t" id="epTable"></table></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2><span class="n">7</span>Calidad de datos y método</h2>
+      <div class="grid">
+        <div class="card c6"><div class="hd"><div><h3>Observaciones de calidad del registro</h3><p>Corregirlas en el Excel de origen mejora la precisión</p></div></div><ul class="dq" id="dq"></ul></div>
+        <div class="card c6"><div class="hd"><div><h3>Cómo se calcula</h3></div></div>
+          <div class="method">
+            <p><b>Fecha de cada hoja:</b> se toma del nombre de la hoja (DDMM); si no se puede leer, de la celda de fecha. Se avisa cuando no coinciden.</p>
+            <p><b>Paciente:</b> se identifica por RUT; si el mismo nombre aparece con RUT distintos y edad compatible, se unifica y se reporta.</p>
+            <p><b>Duración (días desde instalación):</b> último día en censo − FECHA INST + 1. Si la fecha de instalación falta o es inválida, se usa el primer día en censo.</p>
+            <p><b>Secciones:</b> Hospitalizados (sobre LLAMADO), Llamado telefónico y SOS. Por defecto la lista SOS no suma días de dispositivo, porque suele arrastrar filas de pacientes sin visita activa.</p>
+            <p><b>En curso:</b> episodio presente en el último día del período; su duración está truncada.</p>
+            <p><b>Llamados:</b> “No contesta” = no contactado; “No llamar / protocolo” = no corresponde; menciones de EVA, retiro o “llamada ok” = contactado.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <footer id="foot"></footer>
+  </div>
+</main>
+<div id="exportStage"></div>
+<div class="modal hidden" id="ptModal" role="dialog" aria-modal="true" aria-labelledby="ptName">
+  <div class="sheet">
+    <div class="sheet-hd"><div><h3 id="ptName"></h3><p id="ptMeta"></p></div><button class="btn sm" id="ptClose">Cerrar</button></div>
+    <div class="sheet-bd" id="ptBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="busy hidden" id="busy"><div id="busyMsg">Procesando…</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<script>
+/* Motor de análisis — Equipo de Dolor. Funciona en navegador y en Node (ExcelJS). */
+(function (root) {
+  'use strict';
+  const DAY = 86400000;
+  const MODS = ['PCA EV', 'PCA Peridural', 'Elastomérica', 'IC', 'PCA Perineural', 'Drenaje espinal', 'PCA (sin especificar)', 'Otra', 'Sin registro'];
+  const SECTIONS = ['Hospitalizados', 'Llamado telefónico', 'SOS'];
+  const WEEKDAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+  const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+  function cellVal(v) {
+    if (v == null) return null;
+    if (v instanceof Date) return v;
+    if (typeof v === 'object') {
+      if (v.richText) return v.richText.map(t => t.text).join('');
+      if ('result' in v) return cellVal(v.result);
+      if ('text' in v) return v.text;
+      if (v.error) return null;
+    }
+    return v;
+  }
+  const txt = v => { v = cellVal(v); if (v == null) return ''; if (v instanceof Date) return fmtDate(toDay(v)); return String(v).trim(); };
+  const toDay = d => Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) / DAY);
+  const fmtDate = day => { const d = new Date(day * DAY); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + d.getUTCFullYear(); };
+  const fmtShort = day => { const d = new Date(day * DAY); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+  const weekday = day => new Date(day * DAY).getUTCDay();
+
+  function excelSerialToDay(n) { return Math.floor(n) - 25569; } // serial Excel -> día epoch
+  function asDay(v) {
+    v = cellVal(v);
+    if (v instanceof Date && !isNaN(v)) return toDay(v);
+    if (typeof v === 'number' && v > 30000 && v < 80000) return excelSerialToDay(v);
+    if (typeof v === 'string') {
+      const m = v.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+      if (m) { let y = +m[3]; if (y < 100) y += 2000; return Math.floor(Date.UTC(y, +m[2] - 1, +m[1]) / DAY); }
+    }
+    return null;
+  }
+
+  function normMods(raw) {
+    const s = norm(raw);
+    if (!s) return ['Sin registro'];
+    const parts = s.split(/,|\+|\/|;| y /).map(p => p.trim()).filter(Boolean);
+    const out = new Set();
+    for (const p of parts) {
+      if (/peridural|epidural/.test(p)) out.add('PCA Peridural');
+      else if (/perineural/.test(p)) out.add('PCA Perineural');
+      else if (/elast/.test(p)) out.add('Elastomérica');
+      else if (/drenaje/.test(p)) out.add('Drenaje espinal');
+      else if (/pca/.test(p) && /\b(ev|iv|endoven|intraven)/.test(p)) out.add('PCA EV');
+      else if (/pca/.test(p)) out.add('PCA (sin especificar)');
+      else if (/^ic$|interconsult/.test(p)) out.add('IC');
+      else out.add('Otra');
+    }
+    return [...out];
+  }
+
+  function parseAge(v) {
+    v = cellVal(v);
+    if (v == null || v === '') return null;
+    if (typeof v === 'number') return v > 0 && v < 120 ? v : null;
+    const s = norm(v);
+    let y = 0, found = false;
+    const a = s.match(/(\d+(?:[.,]\d+)?)\s*(a|ano|anos)\b/); if (a) { y += parseFloat(a[1].replace(',', '.')); found = true; }
+    const m = s.match(/(\d+)\s*(m|mes|meses)\b/); if (m) { y += +m[1] / 12; found = true; }
+    if (!found) { const n = s.match(/^(\d{1,3})/); if (n) { y = +n[1]; found = true; } }
+    return found && y < 120 ? Math.round(y * 100) / 100 : null;
+  }
+  const ageGroup = a => a == null ? 'Sin dato' : a < 18 ? 'Pediátrico (<18)' : a < 65 ? 'Adulto (18–64)' : 'Adulto mayor (≥65)';
+  const AGE_GROUPS = ['Pediátrico (<18)', 'Adulto (18–64)', 'Adulto mayor (≥65)', 'Sin dato'];
+
+  function normRut(v) {
+    const s = String(cellVal(v) == null ? '' : cellVal(v)).toUpperCase().replace(/[^0-9K]/g, '');
+    if (s.length < 7) return null;
+    return { body: s.slice(0, -1).replace(/^0+/, ''), dv: s.slice(-1) };
+  }
+
+  const DX_RULES = [
+    ['Obstétrico', /\bparto\b|puerper|cesare|desgarro|\bpv\b|obstetr/],
+    ['Dolor crónico / crisis', /larga data|cronic|fibromialg|crisis de dolor/],
+    ['Postoperatorio', /ectomia|plastia|otomia|ostomia|bypass|by pass|cirugia|\bcx\b|\bpo\b|protesis|artrodesis|reconstruc|manguito|hallux|\bots\b|reimplante|tx renal|trasplante|laparotom|\bht\b|hernia|escoliosis|osteosintesis|\blca\b|aquiles|amputac|(?<!sin )revascul|reduccion|anastomo|operad|lobectomia|reparacion|retiro material|circunci|\bop\b|lapartom|whipple|\blpt\b|hipec|reseccion|\baaa\b|generador|\brtu\b/],
+    ['Trauma', /\bfx\b|fractura|politrauma|trauma|contusion|caida/],
+    ['Oncológico', /\bca\b|cancer|tumor|\btu\b|mtt|metast|oncolog|sarcoma|klatskin|neoplas|linfoma|mucositis|mieloma/],
+    ['Dolor crónico / crisis', /cronic|fibromialg|crisis|lumbago|lumbociat|lumbar|neuropat|herpes|zoster|poliartralg|mastocit|cefalea|artralg|neuralg|dolor/],
+    ['Postoperatorio', /cateter|hombro|infraclavicular|popliteo|ciatico|rodilla|cadera|tobillo/],
+  ];
+  const DX_CATS = ['Postoperatorio', 'Dolor crónico / crisis', 'Oncológico', 'Trauma', 'Obstétrico', 'Otro / sin dato'];
+  function dxCategory(dx) { const s = norm(dx); if (!s) return 'Otro / sin dato'; for (const [c, re] of DX_RULES) if (re.test(s)) return c; return 'Otro / sin dato'; }
+
+  const ADJ = [
+    ['Paracetamol', /\bpct\b|paracetam/], ['Metamizol', /metamizol|dipirona/], ['AINE', /ketorolaco|parecoxib|celecoxib|ketoprofeno|ibuprofeno|diclofenaco|aine/],
+    ['Pregabalina / gabapentina', /pregabal|pregbal|gabapent/], ['Metadona', /metadona/], ['Morfina', /morfin/], ['Fentanilo', /fenta/],
+    ['Buprenorfina', /bupreno/], ['Tapentadol', /tapentad/], ['Tramadol', /tramadol/], ['Bupivacaína', /bupi(?!ren)|bupicain/],
+    ['Lidocaína (infusión/tópica)', /lido/], ['Ketamina / esketamina', /ketamin/], ['Dexmedetomidina', /dexmedeto|precedex/],
+  ];
+  const PROCS = [
+    ['Bloqueo regional', /bloqueo|\bbnp\b|\besp\b|paraesternal|infraclavicular|popliteo|ciatico/], ['Neurolisis', /neurol[iy]sis/],
+    ['Retiro de catéter / PCA', /retir/], ['Drenaje espinal', /drenaje espinal/],
+  ];
+
+  function callStatus(obs) {
+    const s = norm(obs);
+    if (!s) return 'Sin registro';
+    if (/no llamar|protocolo/.test(s)) return 'No corresponde (protocolo)';
+    if (/^(\(?\d{1,2}\/\d{1,2}(\/\d{2,4})?\)?:?\s*)?(no contesta|sin respuesta|no responde|buzon)/.test(s) || (/no contesta|sin respuesta|no responde|buzon/.test(s) && !/eva|llamada ok|refiere|sin dolor|hablo con|retir/.test(s))) return 'No contesta';
+    if (/^(llamar\b|cirugia \d)|llamar desde/.test(s)) return 'Aún no corresponde llamar';
+    if (/eva|llamada ok|sin dolor|refiere|respuesta|excelente|retir|rerira|se saca|se sca|sin molestias|molestia|tolerancia|requiere|contesta|hablo con|se llama|ultimo llamado|alta ayer|controlado|\d\/10|dolor/.test(s)) return 'Contactado';
+    return 'Otro registro';
+  }
+  const CALL_STATUSES = ['Contactado', 'No contesta', 'No corresponde (protocolo)', 'Aún no corresponde llamar', 'Otro registro', 'Sin registro'];
+  const NO_LLAMAR = ['No corresponde (protocolo)', 'Aún no corresponde llamar'];
+  function evaMax(obs) {
+    // toma todos los puntajes n/10 de la nota (p. ej. "EVA 3/10 pero intermitente a 8/10" -> 8), sin confundirlos con fechas (01/10, el 6/10)
+    const s = norm(obs); if (!/eva|dolor|duele|molest/.test(s)) return null;
+    let max = null; const re = /(^|[^\d\/])(10|\d)(?:\s*-\s*(10|\d))?\s*\/\s*10(?![\d\/])/g; let m;
+    while ((m = re.exec(s))) {
+      const pre = s.slice(Math.max(0, m.index + m[1].length - 9), m.index + m[1].length);
+      if (/(\bel|\bdel|desde|\bdia|\()\s*$/.test(pre)) continue;
+      const v = Math.max(+m[2], m[3] ? +m[3] : 0); max = max == null ? v : Math.max(max, v);
+    }
+    return max;
+  }
+  const evaBand = v => v == null ? null : v <= 3 ? 'Leve (0–3)' : v <= 6 ? 'Moderado (4–6)' : 'Severo (7–10)';
+
+  /* ---------- Lectura de un libro ExcelJS ---------- */
+  function sheetDay(name, a3Day, fallbackYear) {
+    const dg = String(name).replace(/\D/g, '');
+    let yr = a3Day != null ? new Date(a3Day * DAY).getUTCFullYear() : fallbackYear;
+    if (dg.length === 4 || dg.length === 8 || dg.length === 6) {
+      const dd = +dg.slice(0, 2), mm = +dg.slice(2, 4);
+      if (dg.length === 8) yr = +dg.slice(4); else if (dg.length === 6) yr = 2000 + +dg.slice(4);
+      if (dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12) {
+        if (a3Day != null) { const am = new Date(a3Day * DAY).getUTCMonth() + 1; if (am === 12 && mm === 1) yr++; if (am === 1 && mm === 12) yr--; }
+        return Math.floor(Date.UTC(yr, mm - 1, dd) / DAY);
+      }
+    }
+    return a3Day;
+  }
+
+  function parseWorkbook(wb, fileName) {
+    const records = [], issues = [], sheetsInfo = [];
+    const fallbackYear = new Date().getUTCFullYear();
+    wb.eachSheet(ws => {
+      const merges = (ws.model && ws.model.merges) || [];
+      const mergedRows = new Set();
+      for (const m of merges) { const r = m.match(/^[A-Z]+(\d+):[A-Z]+(\d+)$/); if (r && +r[1] === +r[2]) mergedRows.add(+r[1]); }
+      let headerRow = null, cols = {}, a3Day = null;
+      const maxScan = Math.min(ws.rowCount || 0, 20);
+      for (let r = 1; r <= maxScan; r++) {
+        const row = ws.getRow(r); const vals = [];
+        for (let c = 1; c <= 15; c++) vals.push(norm(txt(row.getCell(c).value)));
+        if (a3Day == null) for (let c = 1; c <= 3; c++) { const d = asDay(row.getCell(c).value); if (d != null && cellVal(row.getCell(c).value) instanceof Date) { a3Day = d; break; } }
+        if (vals.includes('cama') || vals.includes('nombre')) {
+          headerRow = r;
+          vals.forEach((v, i) => {
+            const c = i + 1;
+            if (v === 'cama') cols.cama = c; else if (v === 'nombre' || v.startsWith('nombre')) cols.nombre = c;
+            else if (v === 'edad') cols.edad = c; else if (v === 'rut' || v.startsWith('rut')) cols.rut = c;
+            else if (v.startsWith('diagn')) cols.dx = c; else if (v.startsWith('fecha')) cols.fi = c;
+            else if (v === 'pca' || v.includes('modalidad') || v.includes('tecnica')) cols.pca = c;
+            else if (v.startsWith('folio') || v.includes('fono')) cols.folio = c; else if (v.startsWith('observ')) cols.obs = c;
+          });
+          break;
+        }
+      }
+      if (!headerRow || !cols.nombre) { issues.push({ tipo: 'Hoja omitida', detalle: `“${ws.name}” no tiene encabezado CAMA/NOMBRE`, archivo: fileName }); return; }
+      const day = sheetDay(ws.name, a3Day, fallbackYear);
+      if (day == null) { issues.push({ tipo: 'Hoja omitida', detalle: `“${ws.name}” sin fecha reconocible`, archivo: fileName }); return; }
+      if (a3Day != null && a3Day !== day) issues.push({ tipo: 'Fecha de hoja', detalle: `Hoja “${ws.name}”: la celda de fecha dice ${fmtDate(a3Day)}; se usó ${fmtDate(day)} (nombre de la hoja)`, archivo: fileName });
+      let section = SECTIONS[0], empty = 0, n = 0;
+      const last = ws.rowCount || 0;
+      for (let r = headerRow + 1; r <= last; r++) {
+        const row = ws.getRow(r);
+        const g = k => cols[k] ? row.getCell(cols[k]).value : null;
+        const cama = txt(g('cama')), nombre = txt(g('nombre')), rut = txt(g('rut'));
+        const isMerged = mergedRows.has(r);
+        if ((!nombre && !rut) || isMerged || (cama && cama === nombre && cama === rut)) {
+          const label = norm(cama || txt(row.getCell(1).value));
+          if (/llamad/.test(label)) { section = SECTIONS[1]; empty = 0; continue; }
+          if (/^sos/.test(label)) { section = SECTIONS[2]; empty = 0; continue; }
+          if (!label && isMerged && section === SECTIONS[1]) { section = SECTIONS[2]; continue; }
+          if (!label && isMerged && section === SECTIONS[0]) { section = SECTIONS[1]; continue; }
+          if (isMerged) continue;
+          if (++empty > 25) break;
+          continue;
+        }
+        empty = 0; n++;
+        const fiRaw = g('fi'); const fi = asDay(fiRaw);
+        const obs = txt(g('obs')), folio = txt(g('folio'));
+        records.push({
+          day, section, cama, nombre, rutRaw: rut, rut: normRut(rut), edadRaw: txt(g('edad')), edad: parseAge(g('edad')),
+          dx: txt(g('dx')), fi, fiRaw: txt(fiRaw), modsRaw: txt(g('pca')), mods: normMods(txt(g('pca'))), obs,
+          nuevo: /nuevo/i.test(folio) || /nuevo/i.test(cama), hoja: ws.name, archivo: fileName,
+        });
+      }
+      sheetsInfo.push({ hoja: ws.name, fecha: day, filas: n, archivo: fileName });
+    });
+    return { records, issues, sheetsInfo };
+  }
+
+  /* ---------- Consolidación ---------- */
+  function consolidate(parsed) {
+    let records = [], issues = [], sheetsInfo = [];
+    for (const p of parsed) { records = records.concat(p.records); issues = issues.concat(p.issues); sheetsInfo = sheetsInfo.concat(p.sheetsInfo); }
+    // fechas duplicadas
+    const byDate = {}; sheetsInfo.forEach(s => (byDate[s.fecha] = byDate[s.fecha] || []).push(s));
+    Object.values(byDate).forEach(a => { if (a.length > 1) issues.push({ tipo: 'Fecha repetida', detalle: `${fmtDate(a[0].fecha)} aparece en hojas ${a.map(s => '“' + s.hoja + '”').join(', ')}; se deduplicó por paciente`, archivo: a[0].archivo }); });
+
+    // identidad de paciente (union-find por RUT y nombre)
+    const parent = {}; const find = x => (parent[x] === x ? x : (parent[x] = find(parent[x]))); const uni = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[b] = a; };
+    const nameKey = nm => { const t = norm(nm).replace(/[^a-z ]/g, '').split(' ').filter(Boolean); return t.length >= 2 ? t[0] + ' ' + t[1] : (t[0] || ''); };
+    records.forEach(r => { r._k = r.rut ? 'R' + r.rut.body : 'N' + norm(r.nombre); if (!(r._k in parent)) parent[r._k] = r._k; });
+    const byName = {};
+    records.forEach(r => { const nk = nameKey(r.nombre); if (!nk) return; (byName[nk] = byName[nk] || []).push(r); });
+    const rutConflicts = [];
+    Object.entries(byName).forEach(([nk, rs]) => {
+      const keys = [...new Set(rs.map(r => r._k))]; if (keys.length < 2) return;
+      const ages = rs.map(r => r.edad).filter(a => a != null);
+      const spread = ages.length ? Math.max(...ages) - Math.min(...ages) : 0;
+      if (spread <= 2) { keys.forEach(k => uni(keys[0], k)); const ruts = [...new Map(rs.filter(r => r.rut).map(r => [r.rut.body, r.rutRaw.trim()])).values()]; if (new Set(rs.filter(r => r.rut).map(r => r.rut.body)).size > 1) rutConflicts.push({ nombre: rs[0].nombre.trim(), ruts }); }
+    });
+    rutConflicts.forEach(c => issues.push({ tipo: 'RUT inconsistente', detalle: `${c.nombre}: ${c.ruts.join(' / ')} — se unificó como un paciente`, archivo: '' }));
+
+    // dedupe por paciente+día (unir modalidades)
+    const map = new Map();
+    records.forEach(r => {
+      r.key = find(r._k);
+      const id = r.key + '|' + r.day;
+      if (!map.has(id)) map.set(id, Object.assign({}, r, { mods: r.mods.slice() }));
+      else { const e = map.get(id); r.mods.forEach(m => { if (!e.mods.includes(m)) e.mods.push(m); }); if (!e.obs && r.obs) e.obs = r.obs; }
+    });
+    const recs = [...map.values()].sort((a, b) => a.day - b.day);
+    const seenFi = new Set();
+    recs.forEach(r => { if (r.fi == null && r.fiRaw) { const id = r.key + '|' + r.fiRaw; if (seenFi.has(id)) return; seenFi.add(id); issues.push({ tipo: 'Fecha de instalación inválida', detalle: `${r.nombre.trim()} (desde ${fmtDate(r.day)}): “${r.fiRaw}”`, archivo: r.archivo }); } });
+
+    // RUT con dígito verificador inválido (módulo 11)
+    const dvOk = r => { if (!r) return true; let sum = 0, mul = 2; for (const c of r.body.split('').reverse()) { sum += +c * mul; mul = mul === 7 ? 2 : mul + 1; } const x = 11 - (sum % 11); return (x === 11 ? '0' : x === 10 ? 'K' : String(x)) === r.dv; };
+    const seenDv = new Set();
+    recs.forEach(r => { if (r.rutRaw && !r.rut) { const id = 'n|' + r.key + r.rutRaw; if (!seenDv.has(id)) { seenDv.add(id); issues.push({ tipo: 'RUT incompleto', detalle: `${r.nombre.trim()} (${fmtDate(r.day)}): “${r.rutRaw}”`, archivo: r.archivo }); } } else if (r.rut && !dvOk(r.rut)) { const id = r.rutRaw.trim().toUpperCase(); if (!seenDv.has(id)) { seenDv.add(id); issues.push({ tipo: 'RUT con dígito verificador inválido', detalle: `${r.nombre.trim()}: “${r.rutRaw.trim()}” (desde ${fmtDate(r.day)})`, archivo: r.archivo }); } } });
+
+    // pacientes
+    const patients = new Map();
+    recs.forEach(r => {
+      let p = patients.get(r.key);
+      if (!p) { p = { key: r.key, nombre: r.nombre.trim(), rut: r.rutRaw.trim(), edades: [], dx: r.dx, dias: [], secciones: new Set(), mods: new Set(), obs: [], callObs: [] }; patients.set(r.key, p); }
+      if (r.edad != null) p.edades.push(r.edad);
+      if (!p.dx && r.dx) p.dx = r.dx; if (!p.rut && r.rutRaw) p.rut = r.rutRaw.trim();
+      p.dias.push(r.day); p.secciones.add(r.section); r.mods.forEach(m => p.mods.add(m)); if (r.obs) p.obs.push(r.obs); if (r.obs && r.section === SECTIONS[1]) p.callObs.push(r.obs);
+    });
+    patients.forEach(p => {
+      p.edad = p.edades.length ? p.edades.sort((a, b) => a - b)[Math.floor(p.edades.length / 2)] : null;
+      p.grupo = ageGroup(p.edad); p.dxCat = dxCategory(p.dx); p.first = Math.min(...p.dias); p.last = Math.max(...p.dias);
+      const allObs = norm(p.obs.join(' | '));
+      const posObs = allObs.replace(/(sin necesidad de|sin requerir|no requiere|no ha requerido|sin uso de|sin usar|niega uso de|no usa|suspend\w*|sin)\s+(uso de\s+)?[a-z]+/g, ' ');
+      p.adj = ADJ.filter(([, re]) => re.test(posObs)).map(([n]) => n);
+      p.procs = PROCS.filter(([, re]) => re.test(allObs)).map(([n]) => n);
+      p.altaEquipo = /alta (equipo|eq\.?)|alta (de )?dolor/.test(allObs) || p.callObs.some(o => /se da alta|(^|[.,;]\s*)alta(\s*ayer)?\s*([.,;]|$)/.test(norm(o)));
+      p.seccion = p.secciones.has(SECTIONS[0]) ? SECTIONS[0] : p.secciones.has(SECTIONS[2]) ? SECTIONS[2] : SECTIONS[1];
+      delete p.edades; delete p.callObs;
+    });
+    const dates = [...new Set(recs.map(r => r.day))].sort((a, b) => a - b);
+    issues.forEach(i => { i.archivo = i.archivo || ''; });
+    return { recs, patients, dates, issues, sheetsInfo };
+  }
+
+  /* ---------- Episodios por modalidad ---------- */
+  function buildEpisodes(data, opts) {
+    const gap = opts.gap || 3, lastDate = data.dates[data.dates.length - 1];
+    const groups = new Map();
+    data.recs.filter(r => opts.includeSOS || r.section !== SECTIONS[2]).forEach(r => r.mods.forEach(m => { const k = r.key + '|' + m; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }));
+    const eps = [];
+    groups.forEach((rs, k) => {
+      const mod = k.slice(k.indexOf('|') + 1); rs.sort((a, b) => a.day - b.day);
+      let cur = null;
+      const close = () => {
+        if (!cur) return;
+        const fis = cur.rs.map(r => r.fi).filter(f => f != null && f <= cur.first + 1 && f >= cur.first - 30);
+        const fi = fis.length ? Math.min(...fis) : null;
+        const start = fi != null ? Math.min(fi, cur.first) : cur.first;
+        // bomba elastomérica: el paciente sigue en la lista hasta el llamado posterior al retiro -> se usa el día de retiro escrito en la nota
+        let end = cur.last, retiro = null;
+        if (mod === 'Elastomérica') retiro = retiroDay(cur.rs);
+        if (retiro != null && retiro >= start && retiro <= cur.last) end = retiro;
+        const p = data.patients.get(cur.rs[0].key);
+        const obs = cur.rs.map(r => r.obs).filter(Boolean);
+        eps.push({
+          key: p.key, nombre: p.nombre, rut: p.rut, edad: p.edad, grupo: p.grupo, dx: p.dx, dxCat: p.dxCat, mod,
+          seccion: cur.rs[cur.rs.length - 1].section, fi, fiValida: fi != null, first: cur.first, last: cur.last, start,
+          dias: end - start + 1, diasCenso: new Set(cur.rs.filter(r => r.day <= end).map(r => r.day)).size, retiro, diasLista: cur.last - start + 1, enCurso: cur.last === lastDate,
+          inicioPrevio: fi == null && cur.first === data.dates[0], eva: evaMax(obs.join(' ')),
+          llamadas: cur.rs.filter(r => r.section === SECTIONS[1]).map(r => callStatus(r.obs)), ultimaObs: obs[obs.length - 1] || '',
+        });
+        cur = null;
+      };
+      rs.forEach(r => { if (cur && r.day - cur.last > gap) close(); if (!cur) cur = { first: r.day, last: r.day, rs: [] }; cur.last = r.day; cur.rs.push(r); });
+      close();
+    });
+    return eps.sort((a, b) => a.first - b.first || a.nombre.localeCompare(b.nombre));
+  }
+
+  function retiroDay(rs) {
+    for (const r of rs) {
+      for (const cl of norm(r.obs).split(/[.;|]/)) {
+        if (!/retir|se saca|se sca|se rerira|agot|se acab/.test(cl) || /planea|piensa|pensado|retirara|plan de retiro|programad|corresponde|indicado para/.test(cl)) continue;
+        if (/\bayer\b|anoche/.test(cl)) return r.day - 1;
+        if (/\bhoy\b/.test(cl) && !/manana/.test(cl)) return r.day;
+      }
+    }
+    return null;
+  }
+  function parseBreaks(str) {
+    const b = String(str || '').split(/[^0-9]+/).map(Number).filter(n => n > 0); const u = [...new Set(b)].sort((a, c) => a - c);
+    return u.length ? u : [2, 4, 7, 14];
+  }
+  function rangeLabels(br) { const out = []; let lo = 1; br.forEach(b => { out.push(lo === b ? `${b} día${b > 1 ? 's' : ''}` : `${lo}–${b} días`); lo = b + 1; }); out.push(`>${br[br.length - 1]} días`); return out; }
+  function rangeIdx(d, br) { for (let i = 0; i < br.length; i++) if (d <= br[i]) return i; return br.length; }
+  function quant(a, q) { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); const pos = (s.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos); return s[lo] + (s[hi] - s[lo]) * (pos - lo); }
+
+  /* ---------- Estadísticas ---------- */
+  function analyze(data, opts) {
+    opts = Object.assign({ includeSOS: false, gap: 3, breaks: [2, 4, 7, 14], from: null, to: null, excludeOngoing: false, metric: 'dias' }, opts || {});
+    const from = opts.from != null ? opts.from : data.dates[0], to = opts.to != null ? opts.to : data.dates[data.dates.length - 1];
+    const sub = { recs: data.recs.filter(r => r.day >= from && r.day <= to), patients: data.patients };
+    sub.dates = data.dates.filter(d => d >= from && d <= to);
+    const allEps = buildEpisodes(sub, opts);
+    const eps = opts.excludeOngoing ? allEps.filter(e => !e.enCurso) : allEps;
+    const keys = new Set(sub.recs.map(r => r.key));
+    const pats = [...keys].map(k => data.patients.get(k));
+    const br = opts.breaks, labels = rangeLabels(br);
+    const metric = e => opts.metric === 'diasCenso' ? e.diasCenso : e.dias;
+
+    const modsPresent = MODS.filter(m => allEps.some(e => e.mod === m));
+    const byMod = {};
+    modsPresent.forEach(m => {
+      const es = eps.filter(e => e.mod === m), d = es.map(metric);
+      const counts = labels.map(() => 0); es.forEach(e => counts[rangeIdx(metric(e), br)]++);
+      byMod[m] = {
+        n: es.length, pacientes: new Set(es.map(e => e.key)).size, counts, pct: counts.map(c => es.length ? c / es.length * 100 : 0),
+        mediana: quant(d, .5), p25: quant(d, .25), p75: quant(d, .75), media: d.length ? d.reduce((a, b) => a + b, 0) / d.length : null,
+        min: d.length ? Math.min(...d) : null, max: d.length ? Math.max(...d) : null, enCurso: es.filter(e => e.enCurso).length,
+        diasDispositivo: d.reduce((a, b) => a + b, 0),
+      };
+    });
+
+    // censo diario
+    const daily = sub.dates.map(day => {
+      const rs = sub.recs.filter(r => r.day === day); const o = { day, total: rs.length, sec: {}, mod: {} };
+      SECTIONS.forEach(s => (o.sec[s] = rs.filter(r => r.section === s).length));
+      modsPresent.forEach(m => (o.mod[m] = rs.filter(r => r.mods.includes(m)).length));
+      o.nuevos = 0; return o;
+    });
+    const isNew = p => p.first > data.dates[0] || data.recs.some(r => r.key === p.key && r.day === p.first && r.nuevo);
+    pats.forEach(p => { const d = daily.find(x => x.day === p.first); if (d && p.first >= from && isNew(p)) d.nuevos++; });
+    const weekdayNew = WEEKDAYS.map(() => ({ n: 0, dias: 0 }));
+    daily.forEach(d => { const w = weekday(d.day); weekdayNew[w].n += d.nuevos; weekdayNew[w].dias++; });
+
+    // demografía / diagnóstico por paciente
+    const countBy = (arr, f, cats) => { const o = {}; (cats || []).forEach(c => (o[c] = 0)); arr.forEach(x => { const k = f(x); o[k] = (o[k] || 0) + 1; }); return o; };
+    const ageByMod = {}; ['PCA EV', 'PCA Peridural', 'Elastomérica', 'IC'].filter(m => modsPresent.includes(m)).forEach(m => { const ks = new Set(allEps.filter(e => e.mod === m).map(e => e.key)); ageByMod[m] = countBy([...ks].map(k => data.patients.get(k)), p => p.grupo, AGE_GROUPS); });
+    const dxCount = countBy(pats, p => p.dxCat, DX_CATS);
+    const dxByMod = {}; ['PCA EV', 'PCA Peridural'].filter(m => modsPresent.includes(m)).forEach(m => { const ks = new Set(allEps.filter(e => e.mod === m).map(e => e.key)); dxByMod[m] = countBy([...ks].map(k => data.patients.get(k)), p => p.dxCat, DX_CATS); });
+    const adjCount = {}; ADJ.forEach(([n]) => (adjCount[n] = pats.filter(p => p.adj.includes(n)).length));
+    const procCount = {}; PROCS.forEach(([n]) => (procCount[n] = pats.filter(p => p.procs.includes(n)).length));
+
+    // seguimiento telefónico
+    const callRecs = sub.recs.filter(r => r.section === SECTIONS[1]);
+    const callPatients = new Set(callRecs.map(r => r.key));
+    const statusByPatient = {}; callRecs.forEach(r => { const s = callStatus(r.obs); (statusByPatient[r.key] = statusByPatient[r.key] || new Set()).add(s); });
+    // las notas copiadas del día anterior no son un llamado nuevo: se cuentan solo las notas que cambian
+    const prevObs = {}; const newNotes = callRecs.slice().sort((x, y) => x.day - y.day).filter(r => { const o = norm(r.obs); const dup = o && prevObs[r.key] === o; prevObs[r.key] = o; return !dup; });
+    const callStatusCount = countBy(newNotes, r => callStatus(r.obs), CALL_STATUSES);
+    const elegibles = [...callPatients].filter(k => { const s = statusByPatient[k]; return [...s].some(x => !NO_LLAMAR.includes(x)); });
+    const contactados = elegibles.filter(k => statusByPatient[k].has('Contactado')).length;
+    const nuncaContactados = elegibles.filter(k => statusByPatient[k].has('No contesta') && !statusByPatient[k].has('Contactado')).length;
+    const evaPat = {}; callRecs.forEach(r => { const v = evaMax(r.obs); if (v != null) evaPat[r.key] = Math.max(evaPat[r.key] == null ? -1 : evaPat[r.key], v); });
+    const evaBands = countBy(Object.values(evaPat), evaBand, ['Leve (0–3)', 'Moderado (4–6)', 'Severo (7–10)']);
+    const sedes = countBy(callRecs.filter((r, i, a) => a.findIndex(x => x.key === r.key) === i), r => { const c = norm(r.cama); return /santa luc/.test(c) ? 'Santa Lucía' : /marcoleta/.test(c) ? 'Marcoleta' : /hcuc|clinico|hospital/.test(c) ? 'HCUC' : /san carlos|scaf/.test(c) ? 'San Carlos' : 'Otra / no indicada'; });
+
+    const pcaEps = eps.filter(e => e.mod === 'PCA EV' || e.mod === 'PCA Peridural');
+    const kpi = {
+      pacientes: pats.length, dias: sub.dates.length, desde: from, hasta: to,
+      censoProm: daily.length ? daily.reduce((a, d) => a + d.sec[SECTIONS[0]], 0) / daily.length : 0,
+      censoTotalProm: daily.length ? daily.reduce((a, d) => a + d.total, 0) / daily.length : 0,
+      censoMax: daily.reduce((m, d) => d.total > m.total ? d : m, daily[0] || { total: 0 }),
+      diasPaciente: sub.recs.length, nuevos: daily.reduce((a, d) => a + d.nuevos, 0),
+      pcaEpisodios: pcaEps.length, pcaPacientes: new Set(pcaEps.map(e => e.key)).size,
+      pctPeridural: pcaEps.length ? pcaEps.filter(e => e.mod === 'PCA Peridural').length / pcaEps.length * 100 : null,
+      llamadaPacientes: callPatients.size, elegibles: elegibles.length, contactados, nuncaContactados,
+      tasaContacto: elegibles.length ? contactados / elegibles.length * 100 : null, evaN: Object.keys(evaPat).length,
+      altasEquipo: pats.filter(p => p.altaEquipo).length, pediatricos: pats.filter(p => p.grupo === AGE_GROUPS[0]).length,
+    };
+    return { opts, labels, br, byMod, modsPresent, eps, allEps, daily, weekdayNew, ageByMod, dxCount, dxByMod, adjCount, procCount, callStatusCount, evaBands, sedes, kpi, pats, issues: data.issues };
+  }
+
+  /* ---------- Conclusiones automáticas ---------- */
+  function conclusions(a) {
+    const out = [], f1 = n => n == null ? '–' : (Math.round(n * 10) / 10).toLocaleString('es-CL'), p0 = n => Math.round(n) + '%';
+    const k = a.kpi, ev = a.byMod['PCA EV'], pe = a.byMod['PCA Peridural'];
+    out.push({ t: 'Actividad', s: `En ${k.dias} días de censo (${fmtDate(k.desde)} – ${fmtDate(k.hasta)}) el equipo siguió a ${k.pacientes} pacientes únicos, con un censo promedio de ${f1(k.censoTotalProm)} pacientes/día (${f1(k.censoProm)} hospitalizados). El día de mayor carga fue el ${fmtDate(k.censoMax.day)} con ${k.censoMax.total} pacientes.` });
+    if (ev && pe && (ev.n + pe.n)) {
+      out.push({ t: 'PCA EV vs. peridural', s: `Se registraron ${ev.n + pe.n} episodios de PCA: ${pe.n} peridurales (${p0(pe.n / (ev.n + pe.n) * 100)}) y ${ev.n} endovenosas (${p0(ev.n / (ev.n + pe.n) * 100)}). La mediana de duración fue ${f1(pe.mediana)} días para peridural (RIC ${f1(pe.p25)}–${f1(pe.p75)}) y ${f1(ev.mediana)} días para PCA EV (RIC ${f1(ev.p25)}–${f1(ev.p75)}).` });
+      const shortI = 0, sEv = ev.pct[0] + (ev.pct[1] || 0), sPe = pe.pct[0] + (pe.pct[1] || 0);
+      out.push({ t: 'Rangos de días', s: `${p0(sPe)} de las PCA peridurales y ${p0(sEv)} de las PCA EV duraron ${a.labels[0].includes('–') || a.labels.length < 2 ? '' : ''}hasta ${a.br[1] || a.br[0]} días. ${pe.pct[pe.pct.length - 1] + ev.pct[ev.pct.length - 1] > 0 ? `Los episodios prolongados (${a.labels[a.labels.length - 1]}) fueron ${pe.counts[pe.counts.length - 1]} peridurales y ${ev.counts[ev.counts.length - 1]} EV; conviene revisarlos caso a caso.` : 'No hubo episodios en el rango más prolongado.'}` });
+      const modeIdx = arr => arr.indexOf(Math.max(...arr));
+      out.push({ t: 'Rango más frecuente', s: `El rango más frecuente fue ${a.labels[modeIdx(pe.counts)]} para peridural (${p0(Math.max(...pe.pct))}) y ${a.labels[modeIdx(ev.counts)]} para PCA EV (${p0(Math.max(...ev.pct))}).` });
+      if (pe.enCurso + ev.enCurso) out.push({ t: 'Episodios abiertos', s: `${pe.enCurso + ev.enCurso} episodios de PCA seguían activos en el último censo; su duración está subestimada (puedes excluirlos con el filtro “Excluir en curso”).` });
+    }
+    const dxTop = Object.entries(a.dxCount).sort((x, y) => y[1] - x[1])[0];
+    if (dxTop) out.push({ t: 'Perfil clínico', s: `El grupo diagnóstico más frecuente fue “${dxTop[0]}” (${p0(dxTop[1] / Math.max(k.pacientes, 1) * 100)} de los pacientes). ${k.pediatricos ? `${k.pediatricos} pacientes (${p0(k.pediatricos / k.pacientes * 100)}) fueron pediátricos.` : ''}` });
+    const adjTop = Object.entries(a.adjCount).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 3);
+    if (adjTop.length) out.push({ t: 'Analgesia multimodal', s: `Los fármacos más mencionados en observaciones fueron ${adjTop.map(([n, c]) => `${n.toLowerCase()} (${c} pac.)`).join(', ')}. Este dato depende de lo que se registre en texto libre: es un piso, no el total real.` });
+    if (k.llamadaPacientes) out.push({ t: 'Seguimiento telefónico', s: `${k.llamadaPacientes} pacientes ambulatorios con elastomérica estuvieron en la lista de llamados. De los ${k.elegibles} que correspondía llamar, ${k.contactados} fueron contactados al menos una vez (${p0(k.tasaContacto || 0)}) y ${k.nuncaContactados} nunca contestaron. ${k.evaN ? `Se registró EVA en ${k.evaN}: ${a.evaBands['Leve (0–3)']} leve, ${a.evaBands['Moderado (4–6)']} moderado y ${a.evaBands['Severo (7–10)']} severo.` : ''}` });
+    const wk = a.weekdayNew.map((w, i) => ({ i, avg: w.dias ? w.n / w.dias : 0 })).filter(w => a.weekdayNew[w.i].dias);
+    if (wk.length > 2) { const top = wk.sort((x, y) => y.avg - x.avg)[0]; out.push({ t: 'Ingresos', s: `Ingresaron ${k.nuevos} pacientes nuevos en el período; el día con más ingresos en promedio fue ${['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][top.i]} (${f1(top.avg)} ingresos/día).` }); }
+    const dq = a.issues.length; if (dq) out.push({ t: 'Calidad del registro', s: `Se detectaron ${dq} observaciones de calidad de datos (${[...new Set(a.issues.map(i => i.tipo.toLowerCase()))].join(', ')}). Están detalladas en la sección Calidad de datos; corregirlas en la planilla mejora la precisión de los conteos y las duraciones.` });
+    return out;
+  }
+
+  const API = { parseWorkbook, consolidate, analyze, conclusions, buildEpisodes, parseBreaks, rangeLabels, fmtDate, fmtShort, weekday, MODS, SECTIONS, AGE_GROUPS, DX_CATS, CALL_STATUSES, WEEKDAYS, callStatus, evaMax, normMods, parseAge, dxCategory };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.PainEngine = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const E = window.PainEngine;
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const DAY = 86400000;
+  const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  const f1 = n => n == null || isNaN(n) ? '–' : (Math.round(n * 10) / 10).toLocaleString('es-CL');
+  const p0 = n => n == null || isNaN(n) ? '–' : Math.round(n) + '%';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const dayToISO = d => new Date(d * DAY).toISOString().slice(0, 10);
+  const isoToDay = s => s ? Math.floor(Date.parse(s + 'T00:00:00Z') / DAY) : null;
+  const WD_FULL = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+
+  const THEMES = {
+    light: {
+      surface: '#ffffff', ink: '#121117', ink2: '#4f4d58', muted: '#85838d', grid: '#ecebf0', axis: '#c9c6d2', rangeBg: '#dcdad3',
+      mod: { 'PCA EV': '#2a78d6', 'PCA Peridural': '#eb6834', 'Elastomérica': '#1baf7a', 'IC': '#eda100', 'PCA Perineural': '#e87ba4', 'Drenaje espinal': '#008300', 'PCA (sin especificar)': '#6250d6', 'Otra': '#9a988f', 'Sin registro': '#c3c2b7' },
+      sec: { 'Hospitalizados': '#6250d6', 'Llamado telefónico': '#1baf7a', 'SOS': '#b7b5ab' },
+      age: ['#86b6ef', '#2a78d6', '#104281', '#d6d4cc'], seq: '#2a78d6', aqua: '#1baf7a',
+      status: { good: '#0ca30c', warning: '#fab219', serious: '#ec835a', critical: '#d03b3b', neutral: '#b7b5ab', neutral2: '#dcdad3' },
+    },
+    dark: {
+      surface: '#1a1a1f', ink: '#f0eff4', ink2: '#c3c1cc', muted: '#8c8a95', grid: '#2c2b33', axis: '#3a3943', rangeBg: '#3a3943',
+      mod: { 'PCA EV': '#3987e5', 'PCA Peridural': '#d95926', 'Elastomérica': '#199e70', 'IC': '#c98500', 'PCA Perineural': '#d55181', 'Drenaje espinal': '#0ca30c', 'PCA (sin especificar)': '#9085e9', 'Otra': '#6b6a64', 'Sin registro': '#4a4943' },
+      sec: { 'Hospitalizados': '#9085e9', 'Llamado telefónico': '#199e70', 'SOS': '#6b6a64' },
+      age: ['#256abf', '#5598e7', '#9ec5f4', '#4a4943'], seq: '#3987e5', aqua: '#199e70',
+      status: { good: '#0ca30c', warning: '#fab219', serious: '#ec835a', critical: '#d03b3b', neutral: '#6b6a64', neutral2: '#4a4943' },
+    },
+  };
+
+  const state = { files: new Map(), data: null, a: null, theme: 'light', selMods: ['PCA EV', 'PCA Peridural'], charts: {}, sort: { k: 'first', d: 1 }, downloads: null, anonMap: new Map() };
+
+  /* ---------- logo institucional ---------- */
+  const LOGO_SRC = 'data:image/png;base64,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';
+  const LOGO = new Image(); LOGO.src = LOGO_SRC; const LOGO_RATIO = 354 / 160;
+  const logoReady = (LOGO.decode ? LOGO.decode() : Promise.resolve()).catch(() => {});
+  $('#brandLogo').src = LOGO_SRC;
+
+  /* ---------- utilidades UI ---------- */
+  let toastT;
+  function toast(msg, ms) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 3200); }
+  function busy(on, msg) { $('#busy').classList.toggle('hidden', !on); if (msg) $('#busyMsg').textContent = msg; }
+  const tick = () => new Promise(r => setTimeout(r, 30));
+
+  try { state.theme = localStorage.getItem('pd-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) { state.theme = 'light'; }
+  document.documentElement.dataset.theme = state.theme;
+
+  if (window.claude && typeof window.claude.use === 'function') {
+    try { window.claude.use('downloads').then(d => { state.downloads = d; }).catch(() => {}); } catch (e) {}
+  }
+
+  async function saveFile(name, blob) {
+    if (state.downloads) {
+      try { await state.downloads.save({ filename: name, data: blob }); toast('Archivo listo: ' + name); return; }
+      catch (e) {
+        const code = e && e.code;
+        if (code === 'declined') { toast('Descarga cancelada'); return; }
+        if (code === 'rate_limited') { toast('Hay otra descarga pendiente; inténtalo en unos segundos'); return; }
+        if (!['unavailable', 'not_granted', 'capability_disabled', 'capability_removed'].includes(code)) { toast('No se pudo guardar el archivo (' + (code || 'error') + ')'); return; }
+      }
+    }
+    const url = URL.createObjectURL(blob); const a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
+    toast('Descargado: ' + name);
+  }
+  const dataURLtoBlob = u => { const [h, b] = u.split(','); const bin = atob(b); const arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return new Blob([arr], { type: h.match(/:(.*?);/)[1] }); };
+
+  /* ---------- carga de archivos ---------- */
+  async function loadFiles(list) {
+    const files = [...list].filter(f => /\.xls[xm]$/i.test(f.name));
+    if (!files.length) { toast('Selecciona archivos .xlsx'); return; }
+    busy(true, 'Leyendo ' + files.length + ' archivo(s)…'); await tick();
+    let ok = 0;
+    for (const f of files) {
+      try {
+        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await f.arrayBuffer());
+        const parsed = E.parseWorkbook(wb, f.name);
+        if (!parsed.records.length) { toast('“' + f.name + '” no tiene filas reconocibles'); continue; }
+        state.files.set(f.name, parsed); ok++;
+      } catch (e) { console.error(e); toast('No se pudo leer “' + f.name + '”. ¿Es un .xlsx válido?', 5000); }
+    }
+    busy(false);
+    if (ok) rebuild(true);
+  }
+  function rebuild(resetDates) {
+    if (!state.files.size) { state.data = null; $('#dash').classList.add('hidden'); $('#empty').classList.remove('hidden'); setExport(false); $('#subtitle').textContent = 'Carga los censos diarios en Excel para comenzar'; return; }
+    state.data = E.consolidate([...state.files.values()]);
+    const d = state.data.dates;
+    const fF = $('#fFrom'), fT = $('#fTo');
+    fF.min = fT.min = dayToISO(d[0]); fF.max = fT.max = dayToISO(d[d.length - 1]);
+    if (resetDates || !fF.value) { fF.value = dayToISO(d[0]); fT.value = dayToISO(d[d.length - 1]); }
+    state.anonMap = new Map(); [...state.data.patients.values()].sort((a, b) => a.first - b.first || a.nombre.localeCompare(b.nombre)).forEach((p, i) => state.anonMap.set(p.key, 'P' + String(i + 1).padStart(3, '0')));
+    $('#empty').classList.add('hidden'); $('#dash').classList.remove('hidden'); setExport(true);
+    recompute();
+  }
+  function setExport(on) { ['#btnXlsx', '#btnPdf', '#btnZip'].forEach(s => ($(s).disabled = !on)); }
+
+  function readOpts() {
+    const br = E.parseBreaks($('#fBreaks').value); $('#fBreaks').value = br.join(', ');
+    let from = isoToDay($('#fFrom').value), to = isoToDay($('#fTo').value);
+    if (from != null && to != null && from > to) { [from, to] = [to, from]; $('#fFrom').value = dayToISO(from); $('#fTo').value = dayToISO(to); }
+    return { breaks: br, from, to, gap: Math.max(1, +$('#fGap').value || 3), excludeOngoing: $('#fOngoing').checked, metric: $('#fMetric').value, includeSOS: $('#fSOS').checked };
+  }
+  function recompute() {
+    const o = readOpts();
+    if (!state.data.dates.some(d => d >= o.from && d <= o.to)) { toast('No hay días de censo en ese rango'); return; }
+    state.a = E.analyze(state.data, o);
+    renderAll();
+  }
+
+  /* ---------- identidad / anonimización ---------- */
+  const anon = () => $('#fAnon').checked;
+  function who(key, nombre) { if (!anon()) return nombre; const ini = String(nombre || '').trim().split(/\s+/).map(w => w[0] ? w[0].toUpperCase() : '').join('').slice(0, 3); return ini + ' · ' + (state.anonMap.get(key) || ''); }
+  const rutOf = r => anon() ? '' : r;
+
+  /* ---------- Chart.js: plugins y opciones comunes ---------- */
+  Chart.defaults.font.family = FONT;
+  const valueLabels = {
+    id: 'valueLabels',
+    afterDatasetsDraw(chart) {
+      const o = chart.config._vl; if (!o || !o.fmt) return;
+      const ctx = chart.ctx; ctx.save(); ctx.font = `600 ${o.size || 11}px ${FONT}`; ctx.fillStyle = o.color || '#333';
+      const horiz = chart.options.indexAxis === 'y';
+      chart.data.datasets.forEach((ds, di) => {
+        if (o.only && !o.only.includes(di)) return; const meta = chart.getDatasetMeta(di); if (meta.hidden) return;
+        meta.data.forEach((el, i) => {
+          const s = o.fmt(ds.data[i], di, i); if (s == null || s === '') return;
+          if (horiz) { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, el.x + 6, el.y); }
+          else { ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(s, el.x, el.y - 4); }
+        });
+      });
+      ctx.restore();
+    },
+  };
+  Chart.register(valueLabels);
+  /* etiquetas directas al final de cada línea (≤4 series) y línea guía al pasar el cursor */
+  const endLabels = {
+    id: 'endLabels', defaults: { on: false },
+    afterDatasetsDraw(chart, args, o) {
+      if (!o || !o.on) return;
+      const ctx = chart.ctx, size = o.size || 11, items = [];
+      chart.data.datasets.forEach((ds, di) => {
+        const meta = chart.getDatasetMeta(di); if (meta.hidden || !meta.data.length) return;
+        const el = meta.data[meta.data.length - 1]; const v = ds.data[ds.data.length - 1];
+        items.push({ y: el.y, x: el.x, txt: `${ds.label} ${v}`, color: ds.borderColor });
+      });
+      items.sort((p, q) => p.y - q.y);
+      const gap = size + 4; for (let i = 1; i < items.length; i++) if (items[i].y - items[i - 1].y < gap) items[i].y = items[i - 1].y + gap;
+      const bottom = chart.chartArea.bottom; for (let i = items.length - 1; i >= 0; i--) { const lim = i === items.length - 1 ? bottom : items[i + 1].y - gap; if (items[i].y > lim) items[i].y = lim; }
+      ctx.save(); ctx.font = `600 ${size}px ${FONT}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      items.forEach(it => { ctx.fillStyle = it.color; ctx.fillRect(it.x + 8, it.y - 1, 8, 2.5); ctx.fillStyle = o.color || '#333'; ctx.fillText(it.txt, it.x + 20, it.y); });
+      ctx.restore();
+    },
+  };
+  const crosshair = {
+    id: 'crosshair', defaults: { on: false },
+    afterDatasetsDraw(chart, args, o) {
+      if (!o || !o.on) return; const act = chart.tooltip && chart.tooltip.getActiveElements(); if (!act || !act.length) return;
+      const x = act[0].element.x, { top, bottom } = chart.chartArea, ctx = chart.ctx;
+      ctx.save(); ctx.strokeStyle = o.color || '#ccc'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, top); ctx.lineTo(Math.round(x) + .5, bottom); ctx.stroke(); ctx.restore();
+    },
+  };
+  Chart.register(endLabels, crosshair);
+  const reduceMotion = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+
+  function tooltip(t, exp) {
+    return { enabled: !exp, backgroundColor: t.surface, titleColor: t.ink, bodyColor: t.ink2, footerColor: t.ink, borderColor: t.axis, borderWidth: 1, padding: 10, cornerRadius: 8, boxPadding: 4, usePointStyle: true, titleFont: { weight: '600' }, footerFont: { weight: '600' } };
+  }
+  function valAxis(t, exp, o) {
+    o = o || {};
+    return { stacked: !!o.stacked, beginAtZero: true, min: o.min, max: o.max, grid: { color: t.grid, drawTicks: false }, border: { display: false },
+      ticks: { color: t.muted, font: { size: exp ? 15 : 11 }, padding: 6, precision: o.pct ? undefined : 0, callback: o.pct ? v => v + '%' : undefined, maxTicksLimit: 6 },
+      title: o.title ? { display: true, text: o.title, color: t.muted, font: { size: exp ? 15 : 11 } } : undefined };
+  }
+  function catAxis(t, exp, o) {
+    o = o || {};
+    return { stacked: !!o.stacked, grid: { display: false }, border: { color: t.axis }, ticks: { color: t.ink2, font: { size: exp ? 15 : 11.5 }, autoSkip: o.autoSkip !== false, maxRotation: o.rot != null ? o.rot : 0, autoSkipPadding: 8 } };
+  }
+  function base(t, exp, o) {
+    o = o || {};
+    const horiz = o.horiz;
+    const opts = {
+      responsive: !exp, maintainAspectRatio: false, animation: exp || reduceMotion ? false : { duration: 300 }, indexAxis: horiz ? 'y' : 'x',
+      devicePixelRatio: exp ? 2 : undefined,
+      layout: { padding: { top: horiz ? 4 : 18, right: horiz ? (o.padRight || 70) : 10, left: 2, bottom: 0 } },
+      interaction: { mode: o.mode || 'index', intersect: false, axis: horiz ? 'y' : 'x' },
+      plugins: { legend: { display: false }, tooltip: tooltip(t, exp), },
+      scales: {},
+    };
+    const cat = catAxis(t, exp, { stacked: o.stacked, rot: o.rot, autoSkip: o.autoSkip }), val = valAxis(t, exp, { stacked: o.stacked, pct: o.pct, max: o.max, min: o.min, title: o.valTitle });
+    if (horiz) { opts.scales.y = cat; opts.scales.x = val; } else { opts.scales.x = cat; opts.scales.y = val; }
+    if (o.labels) Object.defineProperty(opts, '_vl', { value: { fmt: o.labels, only: o.only, color: t.ink2, size: exp ? 15 : 11 }, enumerable: false });
+    return opts;
+  }
+  const bar = (label, data, color, extra) => Object.assign({ type: 'bar', label, data, backgroundColor: color, borderRadius: 4, borderSkipped: 'start', maxBarThickness: 44, categoryPercentage: .74, barPercentage: .92 }, extra || {});
+  const modsUsable = a => a.modsPresent.filter(m => a.byMod[m] && a.byMod[m].n > 0 && m !== 'Sin registro' && m !== 'Otra');
+  const metricLabel = () => $('#fMetric').value === 'diasCenso' ? 'días presentes en censo' : 'días desde instalación';
+
+  /* ---------- definición de gráficos ---------- */
+  const CHARTS = {
+    rangos: {
+      title: 'Porcentaje de episodios por rango de días', h: 'tall', picker: true,
+      sub: a => `% dentro de cada modalidad · ${metricLabel()}${state.selMods.length > 2 ? ' · con más de 2 modalidades, valores en tooltip y tabla' : ''}`,
+      build(a, t, exp) {
+        const mods = state.selMods.filter(m => a.byMod[m] && a.byMod[m].n);
+        const ds = mods.map(m => bar(m, a.byMod[m].pct.map(v => Math.round(v * 10) / 10), t.mod[m], { _c: a.byMod[m].counts, _n: a.byMod[m].n }));
+        const o = base(t, exp, { pct: true, max: 100, labels: mods.length <= 2 ? (v => v > 0 ? Math.round(v) + '%' : '') : null, valTitle: '% de episodios' });
+        o.plugins.tooltip.callbacks = { label: c => ` ${c.dataset.label}: ${f1(c.raw)}% (${c.dataset._c[c.dataIndex]} de ${c.dataset._n})` };
+        return { config: { type: 'bar', data: { labels: a.labels, datasets: ds }, options: o }, legend: mods.map(m => ({ label: `${m} (n=${a.byMod[m].n})`, color: t.mod[m] })),
+          table: { head: ['Rango', ...mods.flatMap(m => [m + ' n', m + ' %'])], rows: a.labels.map((l, i) => [l, ...mods.flatMap(m => [a.byMod[m].counts[i], f1(a.byMod[m].pct[i]) + '%'])]) } };
+      },
+    },
+    duracion: {
+      title: 'Duración por modalidad', h: 'tall',
+      sub: a => `Mediana, rango intercuartílico (P25–P75) y mín–máx · ${metricLabel()}`,
+      build(a, t, exp) {
+        const mods = modsUsable(a); const S = m => a.byMod[m];
+        const ds = [
+          bar('Mín–máx', mods.map(m => [S(m).min, S(m).max]), t.rangeBg, { grouped: false, barThickness: exp ? 8 : 6, borderRadius: 3, borderSkipped: false, maxBarThickness: undefined, order: 3 }),
+          bar('RIC (P25–P75)', mods.map(m => [S(m).p25, Math.max(S(m).p75, S(m).p25 + 0.15)]), mods.map(m => t.mod[m]), { grouped: false, barThickness: exp ? 26 : 18, borderRadius: 4, borderSkipped: false, maxBarThickness: undefined, order: 2 }),
+          { type: 'line', label: 'Mediana', data: mods.map(m => S(m).mediana), showLine: false, pointStyle: 'line', pointRotation: 90, pointRadius: exp ? 15 : 11, pointHoverRadius: exp ? 15 : 12, borderWidth: 3, borderColor: t.ink, backgroundColor: t.ink, order: 1 },
+        ];
+        const o = base(t, exp, { horiz: true, labels: (v, di, i) => `med ${f1(S(mods[i]).mediana)} · n=${S(mods[i]).n}`, only: [0], valTitle: 'días', padRight: exp ? 170 : 110 });
+        o.plugins.tooltip.filter = i => i.datasetIndex === 1;
+        o.plugins.tooltip.callbacks = { title: c => c[0].label, label: c => { const s = S(mods[c.dataIndex]); return [` Episodios: ${s.n}`, ` Mediana: ${f1(s.mediana)} días`, ` RIC: ${f1(s.p25)}–${f1(s.p75)} días`, ` Media: ${f1(s.media)} días`, ` Mín–máx: ${s.min}–${s.max} días`].concat(s.enCurso ? [` En curso: ${s.enCurso}`] : []); } };
+        return { config: { type: 'bar', data: { labels: mods, datasets: ds }, options: o },
+          legend: [{ label: 'Mín–máx', color: t.rangeBg }, { label: 'RIC (color de la modalidad)', color: t.mod['PCA EV'] }, { label: 'Mediana', color: t.ink, line: true }],
+          table: { head: ['Modalidad', 'n', 'Mediana', 'P25', 'P75', 'Media', 'Mín', 'Máx', 'En curso'], rows: mods.map(m => [m, S(m).n, f1(S(m).mediana), f1(S(m).p25), f1(S(m).p75), f1(S(m).media), S(m).min, S(m).max, S(m).enCurso]) } };
+      },
+    },
+    censo: {
+      title: 'Censo diario por sección', h: '',
+      sub: a => `Pacientes en la planilla de cada día · promedio ${f1(a.kpi.censoTotalProm)}/día`,
+      build(a, t, exp) {
+        const secs = E.SECTIONS.filter(s => a.daily.some(d => d.sec[s]));
+        const ds = secs.map((s, i) => bar(s, a.daily.map(d => d.sec[s]), t.sec[s], { stack: 'c', borderRadius: 0, borderSkipped: false, borderWidth: { top: i ? 2 : 0 }, borderColor: t.surface, categoryPercentage: .82, barPercentage: .9 }));
+        if (ds.length) ds[ds.length - 1].borderRadius = { topLeft: 4, topRight: 4 };
+        const o = base(t, exp, { stacked: true, autoSkip: true, valTitle: 'pacientes' });
+        o.plugins.tooltip.callbacks = { title: c => { const d = a.daily[c[0].dataIndex].day; return WD_FULL[E.weekday(d)] + ' ' + E.fmtDate(d); }, footer: c => 'Total: ' + a.daily[c[0].dataIndex].total };
+        return { config: { type: 'bar', data: { labels: a.daily.map(d => E.fmtShort(d.day)), datasets: ds }, options: o }, legend: secs.map(s => ({ label: s, color: t.sec[s] })),
+          table: { head: ['Fecha', 'Día', ...secs, 'Total', 'Ingresos nuevos'], rows: a.daily.map(d => [E.fmtDate(d.day), WD_FULL[E.weekday(d.day)], ...secs.map(s => d.sec[s]), d.total, d.nuevos]) } };
+      },
+    },
+    dispositivos: {
+      title: 'Pacientes activos por modalidad y día', h: '',
+      sub: () => 'Incluye todas las secciones de la planilla',
+      build(a, t, exp) {
+        const mods = ['PCA EV', 'PCA Peridural', 'Elastomérica', 'IC'].filter(m => a.modsPresent.includes(m));
+        const ds = mods.map(m => ({ type: 'line', label: m, data: a.daily.map(d => d.mod[m] || 0), borderColor: t.mod[m], backgroundColor: t.mod[m], borderWidth: exp ? 3 : 2, pointRadius: 0, pointHoverRadius: 5, pointHoverBorderWidth: 2, pointHoverBorderColor: t.surface, cubicInterpolationMode: 'monotone' }));
+        const o = base(t, exp, { valTitle: 'pacientes' });
+        o.layout.padding.right = exp ? 210 : 140;
+        o.plugins.endLabels = { on: mods.length <= 4, color: t.ink2, size: exp ? 15 : 11 };
+        o.plugins.crosshair = { on: !exp, color: t.axis };
+        o.plugins.tooltip.callbacks = { title: c => { const d = a.daily[c[0].dataIndex].day; return WD_FULL[E.weekday(d)] + ' ' + E.fmtDate(d); } };
+        return { config: { type: 'line', data: { labels: a.daily.map(d => E.fmtShort(d.day)), datasets: ds }, options: o }, legend: mods.map(m => ({ label: m, color: t.mod[m] })),
+          table: { head: ['Fecha', ...mods], rows: a.daily.map(d => [E.fmtDate(d.day), ...mods.map(m => d.mod[m] || 0)]) } };
+      },
+    },
+    ingresos: {
+      title: 'Ingresos nuevos por día de la semana', h: '',
+      sub: a => `Promedio de pacientes nuevos por día · total ${a.kpi.nuevos}`,
+      build(a, t, exp) {
+        const order = [1, 2, 3, 4, 5, 6, 0].filter(i => a.weekdayNew[i].dias);
+        const vals = order.map(i => a.weekdayNew[i].n / a.weekdayNew[i].dias);
+        const o = base(t, exp, { labels: v => f1(v), valTitle: 'ingresos / día' }); o.scales.y.ticks.precision = undefined;
+        o.plugins.tooltip.callbacks = { label: c => ` ${f1(c.raw)} ingresos/día (${a.weekdayNew[order[c.dataIndex]].n} en ${a.weekdayNew[order[c.dataIndex]].dias} días)` };
+        return { config: { type: 'bar', data: { labels: order.map(i => E.WEEKDAYS[i]), datasets: [bar('Ingresos promedio', vals, t.seq)] }, options: o }, legend: [],
+          table: { head: ['Día', 'Días observados', 'Ingresos', 'Promedio'], rows: order.map((i, k) => [WD_FULL[i], a.weekdayNew[i].dias, a.weekdayNew[i].n, f1(vals[k])]) } };
+      },
+    },
+    edad: {
+      title: 'Grupo etario según modalidad', h: '',
+      sub: () => '% de pacientes únicos de cada modalidad',
+      build(a, t, exp) {
+        const mods = Object.keys(a.ageByMod); const G = E.AGE_GROUPS.filter(g => mods.some(m => a.ageByMod[m][g]));
+        const tot = m => E.AGE_GROUPS.reduce((s, g) => s + a.ageByMod[m][g], 0);
+        const ds = G.map((g, i) => bar(g, mods.map(m => tot(m) ? a.ageByMod[m][g] / tot(m) * 100 : 0), t.age[E.AGE_GROUPS.indexOf(g)], { stack: 's', borderRadius: 0, borderSkipped: false, borderWidth: { left: i ? 2 : 0 }, borderColor: t.surface, maxBarThickness: 30, _c: mods.map(m => a.ageByMod[m][g]) }));
+        const o = base(t, exp, { horiz: true, stacked: true, pct: true, max: 100, padRight: 12 });
+        o.plugins.tooltip.callbacks = { label: c => ` ${c.dataset.label}: ${f1(c.raw)}% (${c.dataset._c[c.dataIndex]} pac.)` };
+        return { config: { type: 'bar', data: { labels: mods.map(m => `${m} (n=${tot(m)})`), datasets: ds }, options: o }, legend: G.map(g => ({ label: g, color: t.age[E.AGE_GROUPS.indexOf(g)] })),
+          table: { head: ['Modalidad', ...G.map(g => g + ' n'), 'Total'], rows: mods.map(m => [m, ...G.map(g => `${a.ageByMod[m][g]} (${p0(tot(m) ? a.ageByMod[m][g] / tot(m) * 100 : 0)})`), tot(m)]) } };
+      },
+    },
+    diagnostico: {
+      title: 'Pacientes por categoría diagnóstica', h: '',
+      sub: a => `Pacientes únicos (n=${a.kpi.pacientes})`,
+      build(a, t, exp) {
+        const rows = Object.entries(a.dxCount).filter(r => r[1] > 0).sort((x, y) => y[1] - x[1]); const N = a.kpi.pacientes || 1;
+        const o = base(t, exp, { horiz: true, labels: v => `${v} · ${p0(v / N * 100)}` });
+        o.plugins.tooltip.callbacks = { label: c => ` ${c.raw} pacientes (${f1(c.raw / N * 100)}%)` };
+        return { config: { type: 'bar', data: { labels: rows.map(r => r[0]), datasets: [bar('Pacientes', rows.map(r => r[1]), t.seq, { maxBarThickness: 26 })] }, options: o }, legend: [],
+          table: { head: ['Categoría', 'Pacientes', '%'], rows: rows.map(r => [r[0], r[1], f1(r[1] / N * 100) + '%']) } };
+      },
+    },
+    dxpca: {
+      title: 'Indicación de PCA según categoría diagnóstica', h: 'short',
+      sub: () => 'Pacientes únicos con PCA EV o peridural',
+      build(a, t, exp) {
+        const mods = Object.keys(a.dxByMod); const cats = E.DX_CATS.filter(c => mods.some(m => a.dxByMod[m][c]));
+        const ds = mods.map(m => bar(m, cats.map(c => a.dxByMod[m][c]), t.mod[m]));
+        const o = base(t, exp, { labels: v => v > 0 ? v : '', valTitle: 'pacientes' });
+        return { config: { type: 'bar', data: { labels: cats, datasets: ds }, options: o }, legend: mods.map(m => ({ label: m, color: t.mod[m] })),
+          table: { head: ['Categoría', ...mods], rows: cats.map(c => [c, ...mods.map(m => a.dxByMod[m][c])]) } };
+      },
+    },
+    llamados: {
+      title: 'Resultado de los registros de llamado', h: '',
+      sub: a => `Notas de llamado nuevas (sin contar las copiadas del día anterior) · ${a.kpi.llamadaPacientes} pacientes`,
+      build(a, t, exp) {
+        const col = { 'Contactado': t.status.good, 'No contesta': t.status.serious, 'No corresponde (protocolo)': t.status.neutral, 'Aún no corresponde llamar': t.status.neutral, 'Otro registro': t.status.neutral2, 'Sin registro': t.status.neutral2 };
+        const rows = E.CALL_STATUSES.map(s => [s, a.callStatusCount[s] || 0]).filter(r => r[1] > 0); const N = rows.reduce((s, r) => s + r[1], 0) || 1;
+        const o = base(t, exp, { horiz: true, labels: v => `${v} · ${p0(v / N * 100)}`, padRight: 80 });
+        o.plugins.tooltip.callbacks = { label: c => ` ${c.raw} notas (${f1(c.raw / N * 100)}%)` };
+        return { config: { type: 'bar', data: { labels: rows.map(r => r[0]), datasets: [bar('Registros', rows.map(r => r[1]), rows.map(r => col[r[0]]), { maxBarThickness: 26 })] }, options: o }, legend: [],
+          table: { head: ['Estado', 'Notas', '%'], rows: rows.map(r => [r[0], r[1], f1(r[1] / N * 100) + '%']) } };
+      },
+    },
+    eva: {
+      title: 'EVA máxima reportada por teléfono', h: '',
+      sub: a => `Pacientes con EVA registrada (n=${a.kpi.evaN})`,
+      build(a, t, exp) {
+        const lab = ['Leve (0–3)', 'Moderado (4–6)', 'Severo (7–10)']; const v = lab.map(l => a.evaBands[l] || 0); const N = v.reduce((s, x) => s + x, 0) || 1;
+        const o = base(t, exp, { labels: x => x ? `${x} · ${p0(x / N * 100)}` : '', valTitle: 'pacientes' }); o.scales.x.ticks.autoSkip = false;
+        return { config: { type: 'bar', data: { labels: [['Leve', '(0–3)'], ['Moderado', '(4–6)'], ['Severo', '(7–10)']], datasets: [bar('Pacientes', v, [t.status.good, t.status.warning, t.status.critical], { maxBarThickness: 60 })] }, options: o }, legend: [],
+          table: { head: ['EVA', 'Pacientes', '%'], rows: lab.map((l, i) => [l, v[i], f1(v[i] / N * 100) + '%']) } };
+      },
+    },
+    sedes: {
+      title: 'Pacientes por sede', h: '',
+      sub: () => 'Lista de llamados (según columna CAMA)',
+      build(a, t, exp) {
+        const rows = Object.entries(a.sedes).filter(r => r[1]).sort((x, y) => y[1] - x[1]);
+        const o = base(t, exp, { horiz: true, labels: v => v, padRight: 36 });
+        return { config: { type: 'bar', data: { labels: rows.map(r => r[0]), datasets: [bar('Pacientes', rows.map(r => r[1]), t.aqua, { maxBarThickness: 26 })] }, options: o }, legend: [],
+          table: { head: ['Sede', 'Pacientes'], rows } };
+      },
+    },
+    adyuvantes: {
+      title: 'Fármacos mencionados en observaciones', h: 'tall',
+      sub: a => `% de pacientes con al menos una mención (n=${a.kpi.pacientes})`,
+      build(a, t, exp) {
+        const N = a.kpi.pacientes || 1; const rows = Object.entries(a.adjCount).filter(r => r[1]).sort((x, y) => y[1] - x[1]);
+        const o = base(t, exp, { horiz: true, pct: true, labels: (v, d, i) => `${p0(v)} (${rows[i][1]})`, padRight: 80 });
+        o.plugins.tooltip.callbacks = { label: c => ` ${rows[c.dataIndex][1]} pacientes (${f1(c.raw)}%)` };
+        return { config: { type: 'bar', data: { labels: rows.map(r => r[0]), datasets: [bar('% pacientes', rows.map(r => r[1] / N * 100), t.seq, { maxBarThickness: 18 })] }, options: o }, legend: [],
+          table: { head: ['Fármaco', 'Pacientes', '%'], rows: rows.map(r => [r[0], r[1], f1(r[1] / N * 100) + '%']) } };
+      },
+    },
+    procedimientos: {
+      title: 'Procedimientos e hitos mencionados', h: 'tall',
+      sub: () => 'Pacientes con al menos una mención en observaciones',
+      build(a, t, exp) {
+        const rows = Object.entries(a.procCount).filter(r => r[1]).sort((x, y) => y[1] - x[1]);
+        rows.push(['Alta del equipo de dolor', a.kpi.altasEquipo]);
+        const o = base(t, exp, { horiz: true, labels: v => v, padRight: 36 });
+        return { config: { type: 'bar', data: { labels: rows.map(r => r[0]), datasets: [bar('Pacientes', rows.map(r => r[1]), t.seq, { maxBarThickness: 22 })] }, options: o }, legend: [],
+          table: { head: ['Procedimiento / hito', 'Pacientes'], rows } };
+      },
+    },
+  };
+
+  /* ---------- tarjetas ---------- */
+  function initCards() {
+    $$('[data-chart]').forEach(card => {
+      const id = card.dataset.chart, def = CHARTS[id];
+      card.innerHTML = `<div class="hd"><div><h3>${esc(def.title)}</h3><p data-sub></p></div><div class="tools">
+        <button class="btn sm ghost" data-tbl title="Ver datos en tabla" aria-pressed="false">Tabla</button>
+        <button class="btn sm ghost" data-png title="Descargar PNG en alta resolución">PNG</button></div></div>
+        ${def.picker ? '<div class="modpick" data-pick></div>' : ''}<div class="legend" data-legend></div>
+        <div class="chartbox ${def.h || ''}"><canvas role="img" aria-label="${esc(def.title)}"></canvas></div><div class="datatable" data-table></div>`;
+      card.querySelector('[data-tbl]').onclick = e => { const tb = card.querySelector('[data-table]'); const on = tb.classList.toggle('show'); e.currentTarget.classList.toggle('on', on); e.currentTarget.setAttribute('aria-pressed', on); };
+      card.querySelector('[data-png]').onclick = async () => { busy(true, 'Generando imagen…'); await tick(); try { const u = await renderPNG(id); await saveFile(`${fileStem()}_${id}.png`, dataURLtoBlob(u)); } catch (e) { console.error(e); toast('No se pudo generar la imagen'); } busy(false); };
+    });
+  }
+  function renderPicker(card, a, t) {
+    const box = card.querySelector('[data-pick]'); if (!box) return;
+    box.innerHTML = modsUsable(a).map(m => `<label class="${state.selMods.includes(m) ? 'on' : ''}"><input type="checkbox" value="${esc(m)}" ${state.selMods.includes(m) ? 'checked' : ''}><i style="background:${t.mod[m]}"></i>${esc(m)} <span class="muted">n=${a.byMod[m].n}</span></label>`).join('');
+    box.querySelectorAll('input').forEach(inp => inp.onchange = () => {
+      const m = inp.value; if (inp.checked) { if (!state.selMods.includes(m)) state.selMods.push(m); } else state.selMods = state.selMods.filter(x => x !== m);
+      state.selMods.sort((x, y) => E.MODS.indexOf(x) - E.MODS.indexOf(y)); renderChart('rangos');
+    });
+  }
+  const legendHTML = items => items.length < 2 ? '' : items.map(i => `<span><i style="background:${i.color};${i.line ? 'height:3px;width:14px;border-radius:2px' : ''}"></i>${esc(i.label)}</span>`).join('');
+  const tableHTML = tb => `<div style="overflow:auto"><table class="t"><thead><tr>${tb.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${tb.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+  function renderChart(id) {
+    const card = document.querySelector(`[data-chart="${id}"]`); const def = CHARTS[id]; const a = state.a; const t = THEMES[state.theme];
+    if (state.charts[id]) { state.charts[id].destroy(); delete state.charts[id]; }
+    card.querySelector('[data-sub]').textContent = def.sub(a);
+    card.querySelector('canvas').setAttribute('aria-label', `${def.title}. ${def.sub(a)}. Usa el botón Tabla para leer los valores.`);
+    renderPicker(card, a, t);
+    const r = def.build(a, t, false);
+    card.querySelector('[data-legend]').innerHTML = def.picker ? '' : legendHTML(r.legend);
+    card.querySelector('[data-table]').innerHTML = tableHTML(r.table);
+    const empty = !r.config.data.datasets.length || r.config.data.datasets.every(d => !d.data.length || d.data.every(v => !v || (Array.isArray(v) && v[0] == null)));
+    const box = card.querySelector('.chartbox');
+    box.querySelector('.nodata') && box.querySelector('.nodata').remove();
+    if (empty) { box.insertAdjacentHTML('beforeend', '<div class="nodata muted" style="position:absolute;inset:0;display:grid;place-items:center">Sin datos para este período</div>'); return; }
+    state.charts[id] = makeChart(card.querySelector('canvas'), r.config);
+  }
+
+  /* ---------- render principal ---------- */
+  function renderAll() {
+    const a = state.a, k = a.kpi, t = THEMES[state.theme];
+    const files = [...state.files.keys()];
+    $('#subtitle').textContent = `${E.fmtDate(k.desde)} – ${E.fmtDate(k.hasta)} · ${k.dias} días de censo · ${files.length} archivo${files.length > 1 ? 's' : ''}`;
+    $('#filebar').innerHTML = files.map(f => { const p = state.files.get(f); return `<span class="chip"><b>${esc(f)}</b> ${p.sheetsInfo.length} hojas<button data-rm="${esc(f)}" title="Quitar archivo" aria-label="Quitar ${esc(f)}">×</button></span>`; }).join('') + `<button class="btn sm" id="addMore">+ Agregar otro mes</button>`;
+    $$('[data-rm]').forEach(b => b.onclick = () => { state.files.delete(b.dataset.rm); rebuild(true); });
+    $('#addMore').onclick = () => $('#file').click();
+
+    const ev = a.byMod['PCA EV'] || {}, pe = a.byMod['PCA Peridural'] || {}, el = a.byMod['Elastomérica'] || {};
+    const sw = c => `<i style="background:${c}"></i>`;
+    const tiles = [
+      ['Pacientes únicos', k.pacientes, '', `${k.nuevos} ingresos nuevos · ${k.dias} días`],
+      ['Censo promedio / día', f1(k.censoTotalProm), '', `${f1(k.censoProm)} hospitalizados · máx ${k.censoMax.total} (${E.fmtShort(k.censoMax.day)})`],
+      ['Episodios de PCA', k.pcaEpisodios, '', `${sw(t.mod['PCA EV'])}EV ${ev.n || 0} · ${sw(t.mod['PCA Peridural'])}Peridural ${pe.n || 0} (${p0(k.pctPeridural)})`],
+      ['Mediana PCA EV', f1(ev.mediana), 'días', ev.n ? `RIC ${f1(ev.p25)}–${f1(ev.p75)} · máx ${ev.max}` : 'sin episodios'],
+      ['Mediana PCA peridural', f1(pe.mediana), 'días', pe.n ? `RIC ${f1(pe.p25)}–${f1(pe.p75)} · máx ${pe.max}` : 'sin episodios'],
+      ['Elastoméricas', el.n || 0, '', el.n ? `mediana ${f1(el.mediana)} días · ${k.llamadaPacientes} en seguimiento tel.` : 'sin registros'],
+      ['Contacto telefónico', k.tasaContacto == null ? '–' : p0(k.tasaContacto), '', k.elegibles ? `${k.contactados} de ${k.elegibles} pacientes · ${k.nuncaContactados} nunca contestó` : 'sin llamados'],
+      ['Días-paciente', k.diasPaciente, '', 'registros paciente-día en el censo'],
+    ];
+    $('#kpis').innerHTML = tiles.map(([kk, v, u, s]) => `<div class="kpi"><div class="k">${esc(kk)}</div><div class="v">${esc(v)}${u ? `<small>${u}</small>` : ''}</div><div class="s">${s}</div></div>`).join('');
+    $('#insights').innerHTML = E.conclusions(a).map(c => `<div class="ins"><h4>${esc(c.t)}</h4><p>${esc(c.s)}</p></div>`).join('');
+
+    Object.keys(CHARTS).forEach(renderChart);
+    renderRangeTable();
+    renderEpisodes(true);
+    renderMonthly();
+    $('#dq').innerHTML = a.issues.length ? a.issues.map(i => `<li><b>${esc(i.tipo)}:</b> ${esc(i.detalle)}${i.archivo ? ` <span class="muted">(${esc(i.archivo)})</span>` : ''}</li>`).join('') : '<li>Sin observaciones.</li>';
+    $('#foot').textContent = `Generado ${new Date().toLocaleString('es-CL')} · ${state.data.recs.length} registros paciente-día consolidados de ${state.data.sheetsInfo.length} hojas`;
+  }
+
+  function rangeRows(a) {
+    const mods = modsUsable(a);
+    const rows = mods.map(m => ({ m, ...a.byMod[m] }));
+    const ev = a.byMod['PCA EV'], pe = a.byMod['PCA Peridural'];
+    if (ev && pe && ev.n && pe.n) {
+      const counts = ev.counts.map((c, i) => c + pe.counts[i]); const n = ev.n + pe.n;
+      const d = a.eps.filter(e => e.mod === 'PCA EV' || e.mod === 'PCA Peridural').map(e => a.opts.metric === 'diasCenso' ? e.diasCenso : e.dias).sort((x, y) => x - y);
+      const q = p => { const pos = (d.length - 1) * p, lo = Math.floor(pos), hi = Math.ceil(pos); return d[lo] + (d[hi] - d[lo]) * (pos - lo); };
+      rows.push({ m: 'PCA total (EV + peridural)', tot: true, n, pacientes: new Set(a.eps.filter(e => e.mod === 'PCA EV' || e.mod === 'PCA Peridural').map(e => e.key)).size, counts, pct: counts.map(c => c / n * 100), mediana: q(.5), p25: q(.25), p75: q(.75), media: d.reduce((s, x) => s + x, 0) / d.length, min: d[0], max: d[d.length - 1], enCurso: ev.enCurso + pe.enCurso });
+    }
+    return rows;
+  }
+  function renderRangeTable() {
+    const a = state.a; const rows = rangeRows(a);
+    $('#rangeTable').innerHTML = `<thead><tr><th>Modalidad</th><th>Episodios</th><th>Pacientes</th>${a.labels.map(l => `<th>${esc(l)}</th>`).join('')}<th>Mediana</th><th>RIC</th><th>Media</th><th>Máx</th><th>En curso</th></tr></thead><tbody>` +
+      rows.map(r => `<tr class="${r.tot ? 'tot' : ''}"><td>${esc(r.m)}</td><td>${r.n}</td><td>${r.pacientes}</td>${r.counts.map((c, i) => `<td>${c} <span class="muted">(${f1(r.pct[i])}%)</span></td>`).join('')}<td>${f1(r.mediana)}</td><td>${f1(r.p25)}–${f1(r.p75)}</td><td>${f1(r.media)}</td><td>${r.max}</td><td>${r.enCurso}</td></tr>`).join('') + '</tbody>';
+  }
+
+  const EP_COLS = [
+    ['nombre', 'Paciente', 'l'], ['rut', 'RUT', 'l'], ['edad', 'Edad'], ['mod', 'Modalidad', 'l'], ['start', 'Inicio'], ['last', 'Último día'], ['dias', 'Días'], ['diasCenso', 'Días censo'],
+    ['rango', 'Rango', 'l'], ['enCurso', 'Estado', 'l'], ['dxCat', 'Categoría', 'l'], ['dx', 'Diagnóstico', 'l'], ['ultimaObs', 'Última observación', 'l'],
+  ];
+  function renderEpisodes(resetSelects) {
+    const a = state.a;
+    if (resetSelects) {
+      const ms = $('#epMod'), cur = ms.value; ms.innerHTML = '<option value="">Todas las modalidades</option>' + a.modsPresent.map(m => `<option ${m === cur ? 'selected' : ''}>${esc(m)}</option>`).join('');
+      const rs = $('#epRange'), cr = rs.value; rs.innerHTML = '<option value="">Todos los rangos</option>' + a.labels.map((l, i) => `<option value="${i}" ${String(i) === cr ? 'selected' : ''}>${esc(l)}</option>`).join('');
+    }
+    const q = E.normMods ? $('#epSearch').value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim() : '';
+    const m = $('#epMod').value, ri = $('#epRange').value;
+    const metric = e => a.opts.metric === 'diasCenso' ? e.diasCenso : e.dias;
+    const rIdx = d => { for (let i = 0; i < a.br.length; i++) if (d <= a.br[i]) return i; return a.br.length; };
+    let rows = a.eps.map(e => Object.assign({}, e, { ri: rIdx(metric(e)), rango: a.labels[rIdx(metric(e))] }));
+    if (m) rows = rows.filter(e => e.mod === m);
+    if (ri !== '') rows = rows.filter(e => e.ri === +ri);
+    if (q) rows = rows.filter(e => (e.nombre + ' ' + e.rut + ' ' + e.dx + ' ' + e.mod).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes(q));
+    const { k, d } = state.sort;
+    rows.sort((x, y) => { const vx = x[k], vy = y[k]; if (vx == null) return 1; if (vy == null) return -1; return (typeof vx === 'number' ? vx - vy : String(vx).localeCompare(String(vy))) * d; });
+    $('#epCount').textContent = `${rows.length} episodios`;
+    $('#epTable').innerHTML = `<thead><tr>${EP_COLS.map(([c, h, al]) => `<th class="${al || ''}" data-sort="${c}">${h}${state.sort.k === c ? (state.sort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>` +
+      rows.map(e => `<tr data-key="${esc(e.key)}" tabindex="0" title="Ver ficha del paciente"><td class="l">${esc(who(e.key, e.nombre))}</td><td class="l">${esc(rutOf(e.rut))}</td><td>${e.edad == null ? '–' : (e.edad < 1 ? Math.round(e.edad * 12) + ' m' : Math.floor(e.edad))}</td><td class="l"><span class="pill" style="border-color:${THEMES[state.theme].mod[e.mod] || 'var(--line-2)'}">${esc(e.mod)}</span></td><td title="${e.fiValida ? 'Fecha de instalación' : 'Sin FECHA INST válida: primer día en censo'}">${E.fmtShort(e.start)}${e.fiValida ? '' : '*'}</td><td>${E.fmtShort(e.last)}</td><td>${e.dias}</td><td>${e.diasCenso}</td><td class="l">${esc(e.rango)}</td><td class="l">${e.enCurso ? '<span class="pill on">En curso</span>' : 'Finalizado'}</td><td class="l">${esc(e.dxCat)}</td><td class="l wrap">${esc(e.dx)}</td><td class="l wrap">${esc(e.ultimaObs)}</td></tr>`).join('') + '</tbody>';
+    $$('#epTable th[data-sort]').forEach(th => th.onclick = () => { const c = th.dataset.sort; state.sort = { k: c, d: state.sort.k === c ? -state.sort.d : 1 }; renderEpisodes(false); });
+  }
+
+  /* ---------- evolución mensual ---------- */
+  const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const MES_L = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  const qnt = (arr, q) => { if (!arr.length) return null; const s = arr.slice().sort((x, y) => x - y); const pos = (s.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos); return s[lo] + (s[hi] - s[lo]) * (pos - lo); };
+  function monthlyStats() {
+    const D = state.data; if (!D || !D.dates.length) return [];
+    const o = Object.assign({}, readOpts(), { from: D.dates[0], to: D.dates[D.dates.length - 1] });
+    const all = E.analyze(D, o);
+    const metric = e => o.metric === 'diasCenso' ? e.diasCenso : e.dias;
+    const groups = new Map();
+    D.dates.forEach(d => { const dt = new Date(d * DAY); const k = dt.getUTCFullYear() * 100 + dt.getUTCMonth(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(d); });
+    return [...groups.entries()].sort((x, y) => x[0] - y[0]).map(([k, ds]) => {
+      const y = Math.floor(k / 100), m = k % 100, from = ds[0], to = ds[ds.length - 1];
+      const a = E.analyze(D, Object.assign({}, o, { from, to }));
+      const eps = all.eps.filter(e => e.first >= from && e.first <= to);
+      const med = mod => { const v = eps.filter(e => e.mod === mod).map(metric); return { med: qnt(v, .5), n: v.length }; };
+      const pca = eps.filter(e => e.mod === 'PCA EV' || e.mod === 'PCA Peridural');
+      const daysInMonth = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      const ev = med('PCA EV'), pe = med('PCA Peridural'), el = med('Elastomérica');
+      return {
+        key: k, label: `${MES_L[m]} ${y}`, from, to, dias: ds.length, diasMes: daysInMonth, partial: ds.length < 15,
+        pacientes: a.kpi.pacientes, nuevos: a.kpi.nuevos, censo: a.kpi.censoTotalProm, hosp: a.kpi.censoProm, diasPaciente: a.kpi.diasPaciente,
+        pcaEps: pca.length, pctPer: pca.length ? pca.filter(e => e.mod === 'PCA Peridural').length / pca.length * 100 : null,
+        medEv: ev.med, nEv: ev.n, medPe: pe.med, nPe: pe.n, medEl: el.med, nEl: el.n,
+        contacto: a.kpi.tasaContacto, contactados: a.kpi.contactados, elegibles: a.kpi.elegibles,
+        evaSev: a.kpi.evaN ? (a.evaBands['Severo (7–10)'] || 0) / a.kpi.evaN * 100 : null, evaSevN: a.evaBands['Severo (7–10)'] || 0, evaN: a.kpi.evaN,
+      };
+    });
+  }
+  const M_IND = [
+    ['dias', 'Días de censo', v => String(v), 'n'],
+    ['pacientes', 'Pacientes únicos', v => String(v), 'n'],
+    ['nuevos', 'Ingresos nuevos', v => String(v), 'n'],
+    ['censo', 'Censo promedio / día', v => f1(v), 'n'],
+    ['hosp', 'Hospitalizados promedio / día', v => f1(v), 'n'],
+    ['diasPaciente', 'Días-paciente', v => String(v), 'n'],
+    ['pcaEps', 'Episodios de PCA iniciados', v => String(v), 'n'],
+    ['pctPer', '% PCA peridural', v => p0(v), 'pp'],
+    ['medEv', 'Mediana PCA EV (días)', v => f1(v), 'n', 'nEv'],
+    ['medPe', 'Mediana PCA peridural (días)', v => f1(v), 'n', 'nPe'],
+    ['medEl', 'Mediana elastomérica (días)', v => f1(v), 'n', 'nEl'],
+    ['contacto', 'Contacto telefónico', v => p0(v), 'pp'],
+    ['evaSev', '% EVA severa (7-10)', v => p0(v), 'pp'],
+  ];
+  const mDelta = (cur, prev, kind) => { if (cur == null || prev == null) return ''; const d = cur - prev; if (Math.abs(d) < 1e-9) return '='; const s = d > 0 ? '+' : '−'; return kind === 'pp' ? `${s}${f1(Math.abs(d))} pp` : `${s}${f1(Math.abs(d))}`; };
+  function renderMonthly() {
+    const ms = monthlyStats(); state.months = ms;
+    const full = ms.filter(m => !m.partial);
+    renderMonthPicker();
+    const last = full[full.length - 1], prev = full[full.length - 2];
+    $('#mLead').textContent = full.length >= 2
+      ? `${full.length} meses con datos suficientes. La última columna compara ${last.label} con ${prev.label}. Los episodios se asignan al mes de su primer día en el censo.`
+      : 'Carga planillas de al menos dos meses (botón "Agregar otro mes") para comparar. Por ahora se muestra el mes disponible.';
+    const head = `<thead><tr><th>Indicador</th>${ms.map(m => `<th title="${m.dias} días de censo">${esc(m.label)}${m.partial ? ' <span class="muted">(parcial)</span>' : ''}</th>`).join('')}${full.length >= 2 ? `<th>Δ vs ${esc(prev.label)}</th>` : ''}</tr></thead>`;
+    const body = M_IND.map(([k, l, fmt, kind, nk]) => `<tr><td>${esc(l)}</td>${ms.map(m => `<td class="${m.partial ? 'muted' : ''}">${m[k] == null ? '–' : esc(fmt(m[k]))}${nk && m[nk] ? ` <span class="muted">n=${m[nk]}</span>` : ''}</td>`).join('')}${full.length >= 2 ? `<td><b>${esc(mDelta(last[k], prev[k], kind))}</b></td>` : ''}</tr>`).join('');
+    $('#mTable').innerHTML = head + '<tbody>' + body + '</tbody>';
+    $('#mNote').textContent = ms.some(m => m.partial) ? 'Los meses con menos de 15 días de censo se marcan como parciales: se muestran en gris, no entran al gráfico ni a la comparación.' : '';
+    drawMonthlyChart();
+  }
+  const M_SERIES = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#6250d6'];
+  function renderMonthPicker() {
+    if (!state.mSel) state.mSel = new Set(['pacientes', 'censo', 'medPe', 'contacto']);
+    const opts = M_IND.filter(i => i[0] !== 'dias');
+    $('#mPick').innerHTML = opts.map(([k, l]) => `<label><input type="checkbox" value="${k}" ${state.mSel.has(k) ? 'checked' : ''}>${esc(l)}</label>`).join('') +
+      `<button class="lnk" data-mall="1">Todos</button><button class="lnk" data-mall="0">Ninguno</button>`;
+    $$('#mPick input').forEach(cb => cb.onchange = () => { cb.checked ? state.mSel.add(cb.value) : state.mSel.delete(cb.value); drawMonthlyChart(); });
+    $$('#mPick [data-mall]').forEach(b => b.onclick = () => { state.mSel = b.dataset.mall === '1' ? new Set(opts.map(o => o[0])) : new Set(); renderMonthPicker(); drawMonthlyChart(); });
+  }
+  function drawMonthlyChart() {
+    const ms = (state.months || []).filter(m => !m.partial); const t = THEMES[state.theme];
+    (state.charts.__m || []).forEach(c => c.destroy()); state.charts.__m = [];
+    const sel = M_IND.filter(i => state.mSel && state.mSel.has(i[0]));
+    const view = state.mView || 'sep';
+    $$('[data-mview]').forEach(b => { const on = b.dataset.mview === view; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    const grid = $('#mGrid'), idxBox = $('#mIdxBox'), empty = $('#mChartEmpty');
+    grid.innerHTML = ''; grid.classList.add('hidden'); idxBox.classList.add('hidden'); empty.classList.add('hidden');
+    if (ms.length < 2) { empty.classList.remove('hidden'); $('#mSub').textContent = 'Marca los indicadores que quieres comparar'; return; }
+    if (!sel.length) { empty.textContent = 'Marca al menos un indicador para ver su evolución.'; empty.classList.remove('hidden'); return; }
+    empty.textContent = 'Los gráficos aparecen cuando hay al menos dos meses con 15 días de censo o más. Marca indicadores igual: quedan guardados para cuando cargues otro mes.';
+    const labels = ms.map(m => m.label);
+    const axisX = { grid: { display: false }, ticks: { color: t.ink2, font: { size: 11 } } };
+    if (view === 'sep') {
+      $('#mSub').textContent = `${sel.length} indicador${sel.length > 1 ? 'es' : ''} · cada gráfico tiene su propia escala`;
+      grid.classList.remove('hidden');
+      sel.forEach(([k, l, fmt]) => {
+        const div = document.createElement('div'); div.className = 'mmini';
+        const last = ms[ms.length - 1][k], first = ms[0][k];
+        div.innerHTML = `<h4>${esc(l)}</h4><p>${last == null ? 'sin dato' : 'último mes: ' + esc(fmt(last))}</p><div class="box"><canvas role="img" aria-label="${esc(l)} por mes"></canvas></div>`;
+        grid.appendChild(div);
+        const vals = ms.map(m => m[k] == null ? null : Math.round(m[k] * 10) / 10);
+        state.charts.__m.push(new Chart(div.querySelector('canvas'), {
+          type: 'line', data: { labels, datasets: [{ label: l, data: vals, borderColor: t.seq, backgroundColor: t.seq, pointRadius: 4, pointHoverRadius: 6, borderWidth: 2, tension: 0, spanGaps: true }] },
+          options: { responsive: true, maintainAspectRatio: false, animation: false, layout: { padding: { top: 18, right: 12, left: 4 } },
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${fmt(ms[c.dataIndex][k])}` } } },
+            scales: { y: { beginAtZero: true, grace: '10%', grid: { color: t.grid }, border: { display: false }, ticks: { color: t.ink2, maxTicksLimit: 4, font: { size: 10.5 } } }, x: axisX } },
+          plugins: [{ id: 'mLab', afterDatasetsDraw(ch) { const c = ch.ctx; c.save(); c.font = `600 10.5px ${FONT}`; c.fillStyle = t.ink2; c.textAlign = 'center'; ch.getDatasetMeta(0).data.forEach((p, i) => { const v = ms[i][k]; if (v != null) c.fillText(fmt(v), p.x, p.y - 8); }); c.restore(); } }],
+        }));
+      });
+    } else {
+      if (sel.length > M_SERIES.length) { $('#mSub').textContent = `En la vista "Juntos" caben hasta ${M_SERIES.length} indicadores a la vez; desmarca algunos o usa "Separados".`; empty.textContent = `Hay ${sel.length} indicadores marcados. Con más de ${M_SERIES.length} líneas el gráfico deja de leerse: usa la vista "Separados" para verlos todos.`; empty.classList.remove('hidden'); return; }
+      $('#mSub').textContent = `Índice: ${ms[0].label} = 100. Sobre 100 subió, bajo 100 bajó respecto de ese mes`;
+      idxBox.classList.remove('hidden');
+      const ds = sel.map(([k, l, fmt], i) => {
+        const base = ms[0][k];
+        return { label: l, data: ms.map(m => (m[k] == null || !base) ? null : Math.round(m[k] / base * 1000) / 10), raw: ms.map(m => m[k]), fmt, borderColor: M_SERIES[i], backgroundColor: M_SERIES[i], pointRadius: 4, pointHoverRadius: 6, borderWidth: 2, tension: 0, spanGaps: true };
+      });
+      state.charts.__m.push(new Chart($('#mIdx'), {
+        type: 'line', data: { labels, datasets: ds },
+        options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false }, layout: { padding: { top: 10, right: 16 } },
+          plugins: { legend: { display: true, position: 'top', align: 'start', labels: { color: t.ink2, boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'rectRounded' } },
+            tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.raw == null ? 'sin dato' : f1(c.raw)} (valor ${c.dataset.raw[c.dataIndex] == null ? '–' : c.dataset.fmt(c.dataset.raw[c.dataIndex])})` } } },
+          scales: { y: { grid: { color: t.grid }, border: { display: false }, ticks: { color: t.ink2 }, title: { display: true, text: `índice (${ms[0].label} = 100)`, color: t.ink2 } }, x: axisX } },
+        plugins: [{ id: 'base100', beforeDatasetsDraw(ch) { const y = ch.scales.y.getPixelForValue(100), a = ch.chartArea; if (y < a.top || y > a.bottom) return; const c = ch.ctx; c.save(); c.strokeStyle = t.axis; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(a.left, y); c.lineTo(a.right, y); c.stroke(); c.restore(); } }],
+      }));
+    }
+  }
+  /* ---------- ficha por paciente ---------- */
+  const SEC_SHORT = { 'Hospitalizados': 'H', 'Llamado telefónico': 'L', 'SOS': 'S' };
+  const ST_SHORT = { 'Contactado': ['OK', 'good'], 'No contesta': ['NC', 'serious'], 'No corresponde (protocolo)': ['—', 'neutral'], 'Aún no corresponde llamar': ['…', 'neutral'], 'Otro registro': ['?', 'neutral'], 'Sin registro': ['', 'neutral'] };
+  function openPatient(key) {
+    const D = state.data, p = D.patients.get(key); if (!p) return;
+    const t = THEMES[state.theme];
+    const recs = D.recs.filter(r => r.key === key).sort((x, y) => x.day - y.day);
+    const eps = (state.a ? state.a.eps : []).filter(e => e.key === key);
+    const allEps = E.analyze(D, Object.assign({}, readOpts(), { from: D.dates[0], to: D.dates[D.dates.length - 1] })).allEps.filter(e => e.key === key);
+    const d0 = Math.min(recs[0].day, ...allEps.map(e => e.start)), d1 = recs[recs.length - 1].day;
+    const days = []; for (let d = d0; d <= d1; d++) days.push(d);
+    const byDay = new Map(recs.map(r => [r.day, r]));
+    const mods = [...new Set(recs.flatMap(r => r.mods))].filter(m => m !== 'Sin registro');
+    $('#ptName').textContent = who(key, p.nombre);
+    const meta = [rutOf(p.rut), p.edad == null ? 'edad sin dato' : (p.edad < 2 ? Math.round(p.edad * 12) + ' meses' : Math.floor(p.edad) + ' años'), p.dxCat, (n => `${n} día${n === 1 ? '' : 's'} en censo (${E.fmtDate(recs[0].day)} – ${E.fmtDate(d1)})`)(new Set(recs.map(r => r.day)).size)].filter(Boolean);
+    $('#ptMeta').textContent = meta.join(' · ');
+    // línea de tiempo
+    const wk = d => { const w = E.weekday(d); return w === 0 || w === 6; };
+    const head = `<tr><th></th>${days.map(d => `<th class="${wk(d) ? 'we' : ''}" title="${E.fmtDate(d)}">${new Date(d * DAY).getUTCDate()}${new Date(d * DAY).getUTCDate() === 1 || d === d0 ? `<br><span class="muted">${MES_L[new Date(d * DAY).getUTCMonth()]}</span>` : '<br>&nbsp;'}</th>`).join('')}</tr>`;
+    const secRow = `<tr><td class="lab">Sección</td>${days.map(d => { const r = byDay.get(d); return `<td class="${wk(d) ? 'we' : ''}">${r ? `<span class="cell" style="background:${t.sec[r.section]}" title="${esc(r.section)}">${SEC_SHORT[r.section]}</span>` : ''}</td>`; }).join('')}</tr>`;
+    const modRows = mods.map(m => {
+      const ee = allEps.filter(e => e.mod === m);
+      return `<tr><td class="lab"><i class="sw" style="background:${t.mod[m] || t.muted}"></i>${esc(m)}</td>${days.map(d => {
+        const r = byDay.get(d); const on = r && r.mods.includes(m);
+        const inst = ee.some(e => e.fi != null && e.fi === d), ret = ee.some(e => e.retiro != null && e.retiro === d);
+        const pre = !on && ee.some(e => d >= e.start && d < e.first);
+        const after = on && ee.some(e => e.retiro != null && d > e.retiro && d <= e.last);
+        const st = on ? (after ? `background:repeating-linear-gradient(135deg,${t.mod[m]}33 0 3px,transparent 3px 6px)` : `background:${t.mod[m] || t.muted}`) : pre ? `background:${t.mod[m] || t.muted}55` : '';
+        const tip = `${E.fmtDate(d)}: ${on ? (after ? 'en la lista, ya retirado' : 'presente') : pre ? 'instalado antes de entrar al censo' : 'sin registro'}${inst ? ' · instalación' : ''}${ret ? ' · retiro según nota' : ''}`;
+        return `<td class="${wk(d) ? 'we' : ''}"><span class="cell" style="${st}" title="${tip}">${inst ? '▲' : ret ? '✕' : ''}</span></td>`;
+      }).join('')}</tr>`;
+    }).join('');
+    const evaRow = `<tr><td class="lab">EVA</td>${days.map(d => { const r = byDay.get(d); const v = r ? E.evaMax(r.obs) : null; const c = v == null ? '' : v >= 7 ? t.status.critical : v >= 4 ? t.status.warning : t.status.good; return `<td class="${wk(d) ? 'we' : ''}">${v == null ? '' : `<span class="eva" style="border-color:${c}">${v}</span>`}</td>`; }).join('')}</tr>`;
+    const hasCalls = recs.some(r => r.section === E.SECTIONS[1]);
+    const callRow = hasCalls ? `<tr><td class="lab">Llamado</td>${days.map(d => { const r = byDay.get(d); if (!r || r.section !== E.SECTIONS[1]) return `<td class="${wk(d) ? 'we' : ''}"></td>`; const s = E.callStatus(r.obs); const [txt, k] = ST_SHORT[s] || ['', 'neutral']; return `<td class="${wk(d) ? 'we' : ''}"><span class="st" style="color:${t.status[k]}" title="${esc(s)}">${txt}</span></td>`; }).join('')}</tr>` : '';
+    // episodios
+    const epRows = allEps.map(e => { const m = readOpts().metric === 'diasCenso' ? e.diasCenso : e.dias; return `<tr><td class="l"><i class="sw" style="background:${t.mod[e.mod] || t.muted}"></i>${esc(e.mod)}</td><td>${e.fi != null ? E.fmtDate(e.fi) : '<span class="muted">sin fecha</span>'}</td><td>${E.fmtDate(e.first)}</td><td>${e.retiro != null ? E.fmtDate(e.retiro) : '<span class="muted">–</span>'}</td><td>${E.fmtDate(e.last)}</td><td><b>${m}</b></td><td>${e.enCurso ? 'En curso' : 'Cerrado'}</td><td>${e.eva == null ? '–' : e.eva}</td></tr>`; }).join('');
+    // notas
+    let prevObs = null;
+    const notes = recs.map(r => { const o = String(r.obs || '').trim(); const same = o && norm(o) === prevObs; prevObs = norm(o); return { r, o, same }; }).reverse()
+      .map(({ r, o, same }) => `<li class="${same ? 'same' : ''}"><div class="nd"><b>${E.fmtDate(r.day)}</b><span class="muted">${esc(SEC_SHORT[r.section] === 'H' ? 'Hospitalizado' : r.section)}${r.cama ? ' · ' + esc(r.cama) : ''} · ${esc(r.mods.join(', '))}</span></div><div class="nt">${o ? (same ? '<span class="muted">Igual a la nota del día anterior</span>' : esc(o)) : '<span class="muted">Sin observación</span>'}</div></li>`).join('');
+    $('#ptBody').innerHTML = `
+      <div class="pt-dx"><b>Diagnóstico:</b> ${esc(p.dx || 'sin dato')}</div>
+      <h4>Línea de tiempo</h4>
+      <div class="pt-legend"><span><span class="cell" style="background:${t.ink2}"></span> con la modalidad ese día</span><span><span class="cell" style="background:${t.ink2}55"></span> instalado antes de entrar al censo</span><span><span class="cell" style="background:repeating-linear-gradient(135deg,${t.ink2}55 0 3px,transparent 3px 6px)"></span> en la lista tras el retiro</span><span>▲ instalación · ✕ retiro según nota</span><span>Sección: H hospitalizado · L llamado · S SOS</span></div>
+      <div class="pt-tl"><table>${head}${secRow}${modRows}${evaRow}${callRow}</table></div>
+      <h4>Episodios</h4>
+      <div style="overflow:auto"><table class="t"><thead><tr><th>Modalidad</th><th>Instalación</th><th>Entra al censo</th><th>Retiro (nota)</th><th>Último día</th><th>Días</th><th>Estado</th><th>EVA máx</th></tr></thead><tbody>${epRows || `<tr><td colspan="8" class="l muted">Sin episodios (solo figura en la lista SOS, que no suma días de dispositivo)</td></tr>`}</tbody></table></div>
+      <h4>Notas del censo <span class="muted">(más recientes primero)</span></h4>
+      <ul class="pt-notes">${notes}</ul>`;
+    const m = $('#ptModal'); m.classList.remove('hidden'); document.body.style.overflow = 'hidden';
+    state.ptReturn = document.activeElement; $('#ptClose').focus();
+    const tl = $('#ptBody .pt-tl'); tl.scrollLeft = tl.scrollWidth;
+  }
+  function closePatient() { $('#ptModal').classList.add('hidden'); document.body.style.overflow = ''; if (state.ptReturn && state.ptReturn.focus) state.ptReturn.focus(); }
+  $('#ptClose').onclick = closePatient;
+  $('#ptModal').addEventListener('click', e => { if (e.target.id === 'ptModal') closePatient(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#ptModal').classList.contains('hidden')) closePatient(); });
+  $('#epTable').addEventListener('click', e => { const tr = e.target.closest('tr[data-key]'); if (tr) openPatient(tr.dataset.key); });
+  $('#epTable').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-key]')) { e.preventDefault(); openPatient(e.target.dataset.key); } });
+  $$('[data-mview]').forEach(b => b.addEventListener('click', () => { state.mView = b.dataset.mview; drawMonthlyChart(); }));
+
+  /* ---------- exportación de imágenes ---------- */
+  const fileStem = () => { const k = state.a.kpi; return `EquipoDolor_${dayToISO(k.desde)}_${dayToISO(k.hasta)}`; };
+  async function renderPNG(id, W, H, mime) {
+    W = W || 1280; H = H || 720; const S = 2; const t = THEMES.light; const def = CHARTS[id]; const a = state.a;
+    const r = def.build(a, t, true);
+    const head = 96, foot = 40, legendH = r.legend.length >= 2 ? 36 : 0; const ch = H - head - foot - legendH - 12;
+    const stage = $('#exportStage'); stage.innerHTML = ''; const cv = document.createElement('canvas'); cv.width = W - 64; cv.height = ch; cv.style.width = (W - 64) + 'px'; cv.style.height = ch + 'px'; stage.appendChild(cv);
+    r.config.options.responsive = false; r.config.options.animation = false; r.config.options.devicePixelRatio = S;
+    const chart = makeChart(cv, r.config); chart.update('none');
+    const out = document.createElement('canvas'); out.width = W * S; out.height = H * S; const c = out.getContext('2d'); c.scale(S, S);
+    c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#4a2a7a'; c.fillRect(0, 0, 6, H);
+    await logoReady; if (LOGO.complete && LOGO.naturalWidth) { const lh = 52, lw = lh * LOGO_RATIO; c.drawImage(LOGO, W - 32 - lw, 16, lw, lh); }
+    c.fillStyle = t.ink; c.font = `650 26px ${FONT}`; c.textBaseline = 'alphabetic'; c.fillText(def.title, 32, 46);
+    c.fillStyle = t.ink2; c.font = `400 16px ${FONT}`; c.fillText(def.sub(a), 32, 74);
+    let y = head;
+    if (legendH) { let x = 32; c.font = `500 15px ${FONT}`; r.legend.forEach(l => { c.fillStyle = l.color; if (l.line) c.fillRect(x, y + 8, 16, 4); else { roundRect(c, x, y + 3, 13, 13, 3); c.fill(); } c.fillStyle = t.ink2; c.fillText(l.label, x + 20, y + 15); x += 20 + c.measureText(l.label).width + 26; }); y += legendH; }
+    c.drawImage(chart.canvas, 32, y, W - 64, ch);
+    c.strokeStyle = '#e6e4ec'; c.beginPath(); c.moveTo(32, H - foot + 4); c.lineTo(W - 32, H - foot + 4); c.stroke();
+    c.fillStyle = t.muted; c.font = `400 13px ${FONT}`;
+    c.fillText(`Equipo de Dolor · ${E.fmtDate(a.kpi.desde)} – ${E.fmtDate(a.kpi.hasta)} · Fuente: ${[...state.files.keys()].join(', ')}`.slice(0, 170), 32, H - 14);
+    c.textAlign = 'right'; c.fillText('Generado ' + new Date().toLocaleDateString('es-CL'), W - 32, H - 14); c.textAlign = 'left';
+    chart.destroy(); stage.innerHTML = '';
+    return mime === 'jpeg' ? out.toDataURL('image/jpeg', 0.9) : out.toDataURL('image/png');
+  }
+  function makeChart(cv, cfg) { const vl = cfg.options._vl; const ch = new Chart(cv, cfg); ch.config._vl = vl; ch.draw(); return ch; }
+  function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  async function allPNGs(mime) { const out = {}; for (const id of Object.keys(CHARTS)) { try { out[id] = await renderPNG(id, 0, 0, mime); } catch (e) { console.error(id, e); } await tick(); } return out; }
+
+  async function exportSeparate() {
+    busy(true, 'Generando gráficos…'); await tick();
+    let imgs;
+    try { imgs = await allPNGs(); } catch (e) { console.error(e); busy(false); toast('No se pudieron generar los gráficos'); return; }
+    busy(false);
+    const ids = Object.keys(imgs); let n = 1, ok = 0;
+    for (const id of ids) {
+      toast(`Descargando ${n} de ${ids.length}…`, 1500);
+      const name = `${fileStem()}_${String(n++).padStart(2, '0')}_${id}.png`;
+      if (state.downloads) {
+        for (let tries = 0; tries < 6; tries++) {
+          try { await state.downloads.save({ filename: name, data: dataURLtoBlob(imgs[id]) }); ok++; break; }
+          catch (e) { if (e && e.code === 'declined') { toast('Descarga detenida'); return; } if (e && e.code === 'rate_limited') { await new Promise(r => setTimeout(r, 1500)); continue; } break; }
+        }
+      } else {
+        const url = URL.createObjectURL(dataURLtoBlob(imgs[id])); const el = document.createElement('a'); el.href = url; el.download = name; document.body.appendChild(el); el.click();
+        setTimeout(() => { URL.revokeObjectURL(url); el.remove(); }, 4000); ok++;
+        await new Promise(r => setTimeout(r, 400));
+      }
+    }
+    toast(`${ok} gráficos descargados`, 4000);
+  }
+  async function exportZip() {
+    busy(true, 'Generando gráficos…'); await tick();
+    try {
+      const imgs = await allPNGs(); const zip = new JSZip(); let n = 1;
+      for (const [id, u] of Object.entries(imgs)) zip.file(`${String(n++).padStart(2, '0')}_${id}.png`, u.split(',')[1], { base64: true });
+      const a = state.a; const rows = rangeRows(a);
+      const csv = [['Modalidad', 'Episodios', 'Pacientes', ...a.labels.flatMap(l => [l + ' n', l + ' %']), 'Mediana', 'P25', 'P75', 'Media', 'Max', 'En curso'].join(';'), ...rows.map(r => [r.m, r.n, r.pacientes, ...r.counts.flatMap((c, i) => [c, f1(r.pct[i])]), f1(r.mediana), f1(r.p25), f1(r.p75), f1(r.media), r.max, r.enCurso].join(';'))].join('\n');
+      zip.file('tabla_rangos_PCA.csv', '﻿' + csv);
+      await saveFile(`${fileStem()}_graficos.zip`, await zip.generateAsync({ type: 'blob' }));
+    } catch (e) { console.error(e); toast('No se pudo generar el ZIP'); }
+    busy(false);
+  }
+
+  /* ---------- exportación Excel ---------- */
+  const PURPLE = 'FF4A2A7A', ZEBRA = 'FFF6F3FA';
+  function sheet(wb, name, columns, rows, opt) {
+    opt = opt || {};
+    const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1 }], properties: { tabColor: { argb: opt.tab || PURPLE } } });
+    ws.columns = columns.map(c => ({ header: c[0], key: c[1], width: c[2] || 14, style: c[3] ? { numFmt: c[3] } : {} }));
+    rows.forEach(r => ws.addRow(r));
+    const h = ws.getRow(1); h.height = 30;
+    h.eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PURPLE } }; c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.alignment = { vertical: 'middle', wrapText: true }; });
+    for (let i = 2; i <= rows.length + 1; i++) { const row = ws.getRow(i); if (i % 2 === 0) row.eachCell({ includeEmpty: true }, c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: ZEBRA } }; }); if (opt.wrap) row.alignment = { vertical: 'top', wrapText: true }; }
+    if (rows.length) ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: columns.length } };
+    return ws;
+  }
+  const jsDate = d => d == null ? null : new Date(d * DAY);
+  async function exportExcel() {
+    busy(true, 'Generando Excel…'); await tick();
+    try {
+      const a = state.a, k = a.kpi, D = state.data, from = k.desde, to = k.hasta;
+      const imgs = await allPNGs(); busy(true, 'Armando libro Excel…'); await tick();
+      const wb = new ExcelJS.Workbook(); wb.creator = 'Dashboard Equipo de Dolor'; wb.created = new Date();
+      // Resumen
+      const ws = wb.addWorksheet('Resumen', { properties: { tabColor: { argb: PURPLE } }, views: [{ showGridLines: false }], pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 } });
+      ws.columns = [{ width: 34 }, { width: 22 }, { width: 22 }, { width: 22 }, { width: 22 }, { width: 22 }];
+      ws.mergeCells('A1:D1'); ws.getCell('A1').value = 'Equipo de Dolor · Informe de seguimiento';
+      ws.getCell('A1').font = { bold: true, size: 16, color: { argb: PURPLE } }; ws.getRow(1).height = 50; ws.getCell('A1').alignment = { vertical: 'middle' };
+      ['A1', 'B1', 'C1', 'D1', 'E1', 'F1'].forEach(c => { ws.getCell(c).border = { bottom: { style: 'medium', color: { argb: PURPLE } } }; });
+      ws.addImage(wb.addImage({ base64: LOGO_SRC, extension: 'png' }), { tl: { col: 4.3, row: 0.15 }, ext: { width: 52 * LOGO_RATIO, height: 52 } });
+      ws.mergeCells('A2:F2'); ws.getCell('A2').value = `Período ${E.fmtDate(from)} – ${E.fmtDate(to)} · ${k.dias} días de censo · Archivos: ${[...state.files.keys()].join(', ')} · Generado ${new Date().toLocaleString('es-CL')}`; ws.getCell('A2').font = { italic: true, color: { argb: 'FF4F4D58' } };
+      let r = 4; const sec = title => { ws.getCell(`A${r}`).value = title; ws.getCell(`A${r}`).font = { bold: true, size: 12, color: { argb: PURPLE } }; ws.getCell(`A${r}`).border = { bottom: { style: 'medium', color: { argb: PURPLE } } }; r++; };
+      sec('Indicadores');
+      const ev = a.byMod['PCA EV'] || {}, pe = a.byMod['PCA Peridural'] || {};
+      [['Pacientes únicos', k.pacientes], ['Ingresos nuevos', k.nuevos], ['Días de censo', k.dias], ['Censo promedio/día (total)', +f1(k.censoTotalProm).replace(',', '.')], ['Censo promedio/día (hospitalizados)', +f1(k.censoProm).replace(',', '.')],
+        ['Días-paciente', k.diasPaciente], ['Episodios PCA EV', ev.n || 0], ['Episodios PCA peridural', pe.n || 0], ['% peridural sobre PCA', k.pctPeridural == null ? null : k.pctPeridural / 100],
+        ['Mediana días PCA EV', ev.mediana], ['Mediana días PCA peridural', pe.mediana], ['Pacientes en seguimiento telefónico', k.llamadaPacientes], ['Tasa de contacto telefónico', k.tasaContacto == null ? null : k.tasaContacto / 100], ['Pacientes pediátricos', k.pediatricos]]
+        .forEach(([l, v]) => { ws.getCell(`A${r}`).value = l; const c = ws.getCell(`B${r}`); c.value = v; c.font = { bold: true }; c.alignment = { horizontal: 'right' }; if (/^%|Tasa/.test(l)) c.numFmt = '0.0%'; else if (typeof v === 'number' && !Number.isInteger(v)) c.numFmt = '0.0'; r++; });
+      r++; sec('Hallazgos clave');
+      E.conclusions(a).forEach(c => { ws.getCell(`A${r}`).value = c.t; ws.getCell(`A${r}`).font = { bold: true }; ws.getCell(`A${r}`).alignment = { vertical: 'top' }; ws.mergeCells(`B${r}:F${r}`); const cc = ws.getCell(`B${r}`); cc.value = c.s; cc.alignment = { wrapText: true, vertical: 'top' }; ws.getRow(r).height = Math.max(30, Math.ceil(c.s.length / 95) * 15); r++; });
+      r++; sec('Parámetros del análisis');
+      [['Cortes de rangos (días)', a.br.join(', ')], ['Duración medida como', metricLabel()], ['Nuevo episodio si ausente más de', a.opts.gap + ' días'], ['Episodios en curso', a.opts.excludeOngoing ? 'Excluidos' : 'Incluidos'], ['Lista SOS en duraciones', a.opts.includeSOS ? 'Sí' : 'No'], ['Datos anonimizados', anon() ? 'Sí' : 'No']]
+        .forEach(([l, v]) => { ws.getCell(`A${r}`).value = l; ws.getCell(`B${r}`).value = v; r++; });
+
+      // Rangos
+      const rr = rangeRows(a);
+      const wsR = sheet(wb, 'PCA por rangos', [['Modalidad', 'm', 30], ['Episodios', 'n', 11], ['Pacientes', 'p', 11], ...a.labels.map((l, i) => ['n ' + l, 'c' + i, 12]), ...a.labels.map((l, i) => ['% ' + l, 'q' + i, 12, '0.0%']), ['Mediana', 'med', 10, '0.0'], ['P25', 'p25', 9, '0.0'], ['P75', 'p75', 9, '0.0'], ['Media', 'media', 9, '0.0'], ['Mín', 'min', 8], ['Máx', 'max', 8], ['En curso', 'ec', 10]],
+        rr.map(x => Object.assign({ m: x.m, n: x.n, p: x.pacientes, med: x.mediana, p25: x.p25, p75: x.p75, media: x.media, min: x.min, max: x.max, ec: x.enCurso }, ...x.counts.map((c, i) => ({ ['c' + i]: c, ['q' + i]: x.pct[i] / 100 })))));
+      rr.forEach((x, i) => { if (x.tot) wsR.getRow(i + 2).font = { bold: true }; });
+      let ir = rr.length + 4;
+      ['rangos', 'duracion'].forEach(id => { if (!imgs[id]) return; const im = wb.addImage({ base64: imgs[id], extension: 'png' }); wsR.addImage(im, { tl: { col: 0, row: ir }, ext: { width: 960, height: 540 } }); ir += 29; });
+
+      // Episodios
+      sheet(wb, 'Episodios', [['ID', 'id', 8], ['Paciente', 'nom', 28], ['RUT', 'rut', 13], ['Edad', 'edad', 7, '0'], ['Grupo etario', 'g', 18], ['Diagnóstico', 'dx', 40], ['Categoría dx', 'cat', 20], ['Modalidad', 'mod', 16], ['Sección (último día)', 'sec', 18],
+        ['Fecha instalación', 'fi', 13, 'dd/mm/yyyy'], ['Primer día censo', 'f', 13, 'dd/mm/yyyy'], ['Último día censo', 'l', 13, 'dd/mm/yyyy'], ['Días desde instalación', 'd', 11], ['Días en censo', 'dc', 10], ['Retiro según nota', 'ret', 13, 'dd/mm/yyyy'], ['Días en la lista', 'dl', 10], ['Rango', 'rg', 12], ['En curso', 'ec', 9], ['EVA máx', 'eva', 8], ['Última observación', 'obs', 60]],
+        a.eps.map(e => { const m = a.opts.metric === 'diasCenso' ? e.diasCenso : e.dias; let ri = a.br.length; for (let i = 0; i < a.br.length; i++) if (m <= a.br[i]) { ri = i; break; }
+          return { id: state.anonMap.get(e.key), nom: who(e.key, e.nombre), rut: rutOf(e.rut), edad: e.edad, g: e.grupo, dx: e.dx, cat: e.dxCat, mod: e.mod, sec: e.seccion, fi: jsDate(e.fi), f: jsDate(e.first), l: jsDate(e.last), d: e.dias, dc: e.diasCenso, ret: jsDate(e.retiro), dl: e.diasLista, rg: a.labels[ri], ec: e.enCurso ? 'Sí' : 'No', eva: e.eva, obs: e.ultimaObs }; }));
+
+      // Censo diario
+      const secs = E.SECTIONS, modsD = a.modsPresent;
+      sheet(wb, 'Censo diario', [['Fecha', 'f', 12, 'dd/mm/yyyy'], ['Día', 'w', 11], ['Total', 't', 8], ...secs.map((s, i) => [s, 's' + i, 14]), ...modsD.map((m, i) => [m, 'm' + i, 12]), ['Ingresos nuevos', 'n', 10]],
+        a.daily.map(d => Object.assign({ f: jsDate(d.day), w: WD_FULL[E.weekday(d.day)], t: d.total, n: d.nuevos }, ...secs.map((s, i) => ({ ['s' + i]: d.sec[s] })), ...modsD.map((m, i) => ({ ['m' + i]: d.mod[m] || 0 })))));
+
+      // Pacientes
+      const inRange = d => d >= from && d <= to;
+      sheet(wb, 'Pacientes', [['ID', 'id', 8], ['Paciente', 'nom', 28], ['RUT', 'rut', 13], ['Edad', 'edad', 7, '0'], ['Grupo etario', 'g', 18], ['Diagnóstico', 'dx', 40], ['Categoría dx', 'cat', 20], ['Modalidades', 'mods', 26], ['Sección principal', 'sec', 18], ['Primer día', 'f', 12, 'dd/mm/yyyy'], ['Último día', 'l', 12, 'dd/mm/yyyy'], ['Días en censo', 'dc', 10], ['Fármacos mencionados', 'adj', 40], ['Procedimientos mencionados', 'pr', 30], ['Alta equipo mencionada', 'alta', 12]],
+        a.pats.slice().sort((x, y) => x.first - y.first).map(p => { const ds = p.dias.filter(inRange); return { id: state.anonMap.get(p.key), nom: who(p.key, p.nombre), rut: rutOf(p.rut), edad: p.edad, g: p.grupo, dx: p.dx, cat: p.dxCat, mods: [...p.mods].join(', '), sec: p.seccion, f: jsDate(Math.min(...ds)), l: jsDate(Math.max(...ds)), dc: new Set(ds).size, adj: p.adj.join(', '), pr: p.procs.join(', '), alta: p.altaEquipo ? 'Sí' : '' }; }));
+
+      // Seguimiento telefónico
+      const recs = D.recs.filter(x => inRange(x.day));
+      sheet(wb, 'Seguimiento telefónico', [['Fecha', 'f', 12, 'dd/mm/yyyy'], ['Paciente', 'nom', 28], ['RUT', 'rut', 13], ['Sede / cama', 'cama', 14], ['Diagnóstico', 'dx', 36], ['Modalidad', 'mod', 14], ['Estado', 'st', 22], ['EVA máx', 'eva', 8], ['Observación', 'obs', 70]],
+        recs.filter(x => x.section === E.SECTIONS[1]).map(x => ({ f: jsDate(x.day), nom: who(x.key, x.nombre), rut: rutOf(x.rutRaw), cama: x.cama, dx: x.dx, mod: x.mods.join(', '), st: E.callStatus(x.obs), eva: E.evaMax(x.obs), obs: x.obs })), { tab: 'FF1BAF7A' });
+
+      // Registros consolidados
+      sheet(wb, 'Registros consolidados', [['Fecha', 'f', 12, 'dd/mm/yyyy'], ['Día', 'w', 10], ['Sección', 'sec', 18], ['Cama', 'cama', 12], ['ID', 'id', 8], ['Paciente', 'nom', 28], ['Edad', 'edad', 10], ['RUT', 'rut', 13], ['Diagnóstico', 'dx', 40], ['Fecha instalación', 'fi', 13, 'dd/mm/yyyy'], ['PCA (original)', 'pr', 16], ['Modalidad normalizada', 'mod', 18], ['Nuevo', 'nv', 7], ['Observaciones', 'obs', 70], ['Hoja', 'h', 9], ['Archivo', 'arch', 24]],
+        recs.map(x => ({ f: jsDate(x.day), w: WD_FULL[E.weekday(x.day)], sec: x.section, cama: x.cama, id: state.anonMap.get(x.key), nom: who(x.key, x.nombre), edad: x.edadRaw, rut: rutOf(x.rutRaw), dx: x.dx, fi: jsDate(x.fi), pr: x.modsRaw, mod: x.mods.join(', '), nv: x.nuevo ? 'Sí' : '', obs: x.obs, h: x.hoja, arch: x.archivo })), { tab: 'FF85838D' });
+
+      // Gráficos
+      const wsG = wb.addWorksheet('Gráficos', { views: [{ showGridLines: false }], properties: { tabColor: { argb: 'FFEB6834' } } });
+      let gr = 0; Object.entries(imgs).forEach(([id, u]) => { const im = wb.addImage({ base64: u, extension: 'png' }); wsG.addImage(im, { tl: { col: 0, row: gr }, ext: { width: 960, height: 540 } }); gr += 29; });
+
+      // Evolución mensual
+      const MSx = state.months || monthlyStats();
+      if (MSx.length) sheet(wb, 'Evolución mensual', [['Indicador', 'i', 34], ...MSx.map((m, i) => [m.label + (m.partial ? ' (parcial)' : ''), 'm' + i, 16])],
+        M_IND.map(([k, l, , kind]) => Object.assign({ i: l + (kind === 'pp' ? ' (%)' : '') }, ...MSx.map((m, i) => ({ ['m' + i]: m[k] == null ? null : Math.round(m[k] * 10) / 10 })))));
+      sheet(wb, 'Calidad de datos', [['Tipo', 't', 26], ['Detalle', 'd', 100], ['Archivo', 'a', 26]], a.issues.map(i => ({ t: i.tipo, d: i.detalle, a: i.archivo })), { tab: 'FFD03B3B' });
+
+      const buf = await wb.xlsx.writeBuffer();
+      await saveFile(`${fileStem()}.xlsx`, new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    } catch (e) { console.error(e); toast('No se pudo generar el Excel: ' + e.message, 5000); }
+    busy(false);
+  }
+
+  /* ---------- exportación PDF (informe detallado) ---------- */
+  const pdfTxt = s => String(s == null ? '' : s).replace(/[–—]/g, '-').replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/·/g, '-').replace(/…/g, '...').replace(/★/g, '').replace(/[−‒]/g, '-').replace(/Δ/g, 'Var.').replace(/[^\x00-\xFF]/g, '');
+  const nN = (n, N) => (N ? `${n}/${N} (${(Math.round(n / N * 1000) / 10).toLocaleString('es-CL')}%)` : `${n}/0`);
+  async function exportPDF() {
+    if (!window.jspdf || !window.jspdf.jsPDF || !window.jspdf.jsPDF.API.autoTable) { toast('No se pudo cargar el generador de PDF. Recarga la página.', 5000); return; }
+    busy(true, 'Generando informe PDF…'); await tick();
+    try {
+      const { jsPDF } = window.jspdf; const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const a = state.a, k = a.kpi, W = 210, H = 297, M = 16, CW = W - 2 * M;
+      const BRAND = [74, 42, 122], BRAND2 = [107, 70, 168], INK = [18, 17, 23], INK2 = [79, 77, 88], MUTED = [133, 131, 141], LINE = [226, 223, 233], SOFT = [246, 243, 250];
+      const imgs = await allPNGs('jpeg');
+      const files = [...state.files.keys()];
+      const periodo = `${E.fmtDate(k.desde)} al ${E.fmtDate(k.hasta)}`;
+      const genAt = new Date(); const genTxt = genAt.toLocaleDateString('es-CL') + ' ' + genAt.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+      const anonOn = anon();
+      let y = 0, secN = 0;
+      const T = s => pdfTxt(s);
+      const setInk = c => doc.setTextColor(c[0], c[1], c[2]);
+      const pageTop = 26;
+      const newPage = () => { doc.addPage(); y = pageTop; };
+      const ensure = h => { if (y + h > H - 20) newPage(); };
+      const h1 = (txt) => { secN++; ensure(22); y += 4; doc.setFont('helvetica', 'bold'); doc.setFontSize(13.5); setInk(BRAND); doc.text(T(`${secN}. ${txt}`), M, y); y += 2.5; doc.setDrawColor(BRAND2[0], BRAND2[1], BRAND2[2]); doc.setLineWidth(.5); doc.line(M, y, M + 22, y); doc.setLineWidth(.2); y += 6; setInk(INK); };
+      const h2 = (txt) => { ensure(34); doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); setInk(INK); doc.text(T(txt), M, y); y += 5.5; };
+      const para = (txt, o = {}) => { doc.setFont('helvetica', o.bold ? 'bold' : 'normal'); doc.setFontSize(o.size || 9.5); setInk(o.color || INK2); const lines = doc.splitTextToSize(T(txt), o.w || CW); lines.forEach(l => { ensure(5); doc.text(l, o.x || M, y); y += (o.lh || 4.6); }); y += o.after == null ? 2 : o.after; };
+      const bullets = (items) => { items.forEach(t => { doc.setFont('helvetica', 'normal'); doc.setFontSize(9.3); const lines = doc.splitTextToSize(T(t), CW - 6); ensure(lines.length * 4.5 + 1); setInk(BRAND2); doc.text('•', M + 1, y); setInk(INK2); lines.forEach(l => { doc.text(l, M + 6, y); y += 4.5; }); y += 1.2; }); y += 1.5; };
+      const note = (txt) => para(txt, { size: 8, color: MUTED, lh: 3.8, after: 3 });
+      const table = (head, body, o = {}) => {
+        ensure(body.length <= 12 ? 12 + body.length * 6.6 : 30);
+        doc.autoTable({
+          startY: y, head: [head.map(T)], body: body.map(r => r.map(c => T(c == null || c === '' ? (o.blank ? '' : '-') : c))), margin: { left: M, right: M, top: pageTop, bottom: 20 },
+          theme: 'plain', styles: { font: 'helvetica', fontSize: o.fs || 8.6, cellPadding: { top: 1.8, bottom: 1.8, left: 2.2, right: 2.2 }, textColor: INK, lineColor: LINE, lineWidth: 0, overflow: 'linebreak', valign: 'top' },
+          headStyles: { fillColor: BRAND, textColor: 255, fontStyle: 'bold', fontSize: (o.fs || 8.6) - .2, valign: 'middle' },
+          alternateRowStyles: { fillColor: SOFT }, columnStyles: o.cols || {},
+          didParseCell: d => { if (d.section === 'body' && o.boldRows && o.boldRows.includes(d.row.index)) d.cell.styles.fontStyle = 'bold'; if (d.section === 'body' && d.column.index > 0 && !(o.cols && o.cols[d.column.index] && o.cols[d.column.index].halign)) d.cell.styles.halign = o.left ? 'left' : 'right'; if (d.section === 'head' && d.column.index > 0 && !o.left) d.cell.styles.halign = 'right'; },
+          willDrawCell: d => { if (d.section === 'body') { doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(.15); doc.line(d.cell.x, d.cell.y + d.cell.height, d.cell.x + d.cell.width, d.cell.y + d.cell.height); } },
+        });
+        y = doc.lastAutoTable.finalY + 3;
+        if (o.note) note(o.note); else y += 2;
+      };
+      const chart = (id, caption) => { if (!imgs[id]) return; const ih = CW * 9 / 16; ensure(ih + 10); doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(.2); doc.roundedRect(M, y, CW, ih, 1.5, 1.5); doc.addImage(imgs[id], 'JPEG', M + .3, y + .3, CW - .6, ih - .6, undefined, 'FAST'); y += ih + 3; if (caption) note(caption); else y += 3; };
+      const fmtMed = r => r.mediana == null ? '-' : `${f1(r.mediana)} (${f1(r.p25)}-${f1(r.p75)})`;
+
+      /* ===== Portada + resumen ejecutivo ===== */
+      doc.setFillColor(BRAND[0], BRAND[1], BRAND[2]); doc.rect(0, 0, W, 62, 'F');
+      const lh = 17, lw = lh * LOGO_RATIO; doc.setFillColor(255, 255, 255); doc.roundedRect(M, 9, lw + 8, lh + 4, 2.5, 2.5, 'F'); doc.addImage(LOGO_SRC, 'PNG', M + 4, 11, lw, lh);
+      doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(21); doc.text(T('Informe de seguimiento'), M, 41);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(11.5); doc.text(T(`Equipo de Dolor  -  Período ${periodo}`), M, 49);
+      doc.setFontSize(8.5); doc.setTextColor(225, 214, 245); doc.text(T(`Generado el ${genTxt}  -  ${anonOn ? 'Datos anonimizados' : 'Documento de uso interno: contiene datos identificables de pacientes'}`), M, 56);
+      y = 72;
+      // ficha
+      const meta = [
+        ['Período analizado', `${periodo} (${k.dias} días de censo)`],
+        ['Fuente', files.join(', ') || '-'],
+        ['Población', `${k.pacientes} pacientes únicos; ${k.diasPaciente} días-paciente; ${a.eps.length} episodios de analgesia`],
+        ['Criterios', `${a.opts.metric === 'diasCenso' ? 'Duración = días presentes en el censo' : 'Duración = días desde la instalación'}; episodios separados si hay más de ${a.opts.gap} días sin registro; lista SOS ${a.opts.includeSOS ? 'incluida' : 'excluida'} en duraciones; episodios en curso ${a.opts.excludeOngoing ? 'excluidos' : 'incluidos'}; rangos: ${a.labels.join(', ')}`],
+      ];
+      doc.autoTable({ startY: y, body: meta.map(r => r.map(T)), margin: { left: M, right: M }, theme: 'plain', styles: { fontSize: 8.6, cellPadding: { top: 1.6, bottom: 1.6, left: 2.5, right: 2.5 }, textColor: INK2 }, columnStyles: { 0: { fontStyle: 'bold', textColor: INK, cellWidth: 36 } }, didDrawPage: () => {} });
+      y = doc.lastAutoTable.finalY + 6;
+      // KPIs
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(12); setInk(BRAND); doc.text('Resumen ejecutivo', M, y); y += 5;
+      const ev = a.byMod['PCA EV'] || {}, pe = a.byMod['PCA Peridural'] || {};
+      const kp = [
+        ['Pacientes únicos', String(k.pacientes), `${k.nuevos} ingresos nuevos`],
+        ['Censo promedio', f1(k.censoTotalProm) + ' /día', `máx. ${k.censoMax.total || 0} el ${k.censoMax.day != null ? E.fmtDate(k.censoMax.day) : '-'}`],
+        ['Episodios de PCA', String(k.pcaEpisodios), `EV ${ev.n || 0}  -  peridural ${pe.n || 0}`],
+        ['PCA peridural', p0(k.pctPeridural), k.pcaEpisodios ? `${pe.n || 0} de ${k.pcaEpisodios} episodios PCA` : 'sin episodios PCA'],
+        ['Mediana PCA EV', ev.n ? f1(ev.mediana) + ' días' : '-', ev.n ? `RIC ${f1(ev.p25)}-${f1(ev.p75)}  -  n=${ev.n}` : ''],
+        ['Mediana peridural', pe.n ? f1(pe.mediana) + ' días' : '-', pe.n ? `RIC ${f1(pe.p25)}-${f1(pe.p75)}  -  n=${pe.n}` : ''],
+        ['Contacto telefónico', k.elegibles ? p0(k.tasaContacto) : '-', k.elegibles ? `${k.contactados} de ${k.elegibles} elegibles` : 'sin lista de llamados'],
+        ['EVA registrada', String(k.evaN), k.llamadaPacientes ? `de ${k.llamadaPacientes} pacientes en llamado` : ''],
+      ];
+      const cols4 = 4, gap = 3, tw = (CW - gap * (cols4 - 1)) / cols4, th = 21;
+      kp.forEach(([l, v, s], i) => { const cx = M + (i % cols4) * (tw + gap), cy = y + Math.floor(i / cols4) * (th + gap); doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setFillColor(250, 249, 252); doc.roundedRect(cx, cy, tw, th, 1.8, 1.8, 'FD'); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); setInk(MUTED); doc.text(T(l), cx + 3, cy + 5.5); doc.setFont('helvetica', 'bold'); doc.setFontSize(String(v).length > 9 ? 12 : 15); setInk(INK); doc.text(T(v), cx + 3, cy + 13); doc.setFont('helvetica', 'normal'); doc.setFontSize(7); setInk(INK2); doc.text(doc.splitTextToSize(T(s), tw - 6)[0] || '', cx + 3, cy + 18); });
+      y += 2 * th + gap + 8;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); setInk(INK); doc.text('Hallazgos clave', M, y); y += 5.5;
+      E.conclusions(a).forEach((c, i) => { doc.setFontSize(9); const lines = doc.splitTextToSize(T(c.s), CW - 40); ensure(lines.length * 4.3 + 2); doc.setFont('helvetica', 'bold'); setInk(BRAND2); doc.text(T(c.t), M, y); doc.setFont('helvetica', 'normal'); setInk(INK2); lines.forEach((l, j) => doc.text(l, M + 40, y + j * 4.3)); y += lines.length * 4.3 + 2.4; });
+
+      /* ===== 1. Métodos ===== */
+      newPage(); h1('Métodos y definiciones');
+      para('Este informe resume el censo diario del Equipo de Dolor a partir de las planillas Excel cargadas en el dashboard. Cada hoja corresponde a un día y se clasifica en tres secciones: hospitalizados, llamado telefónico y SOS. Todas las cifras son descriptivas y se calculan automáticamente; no reemplazan la revisión clínica de cada caso.');
+      bullets([
+        'Paciente único: se identifica por RUT. Si un mismo nombre aparece con RUT distintos y edad compatible, se unifica y se informa en Calidad de datos.',
+        'Días-paciente: suma diaria de pacientes presentes en el censo (un paciente cuenta una vez por cada día que figura). Mide la carga asistencial.',
+        'Censo diario: número de pacientes en la planilla de cada día, total y por sección.',
+        `Episodio de analgesia: días consecutivos de un mismo paciente con la misma modalidad. Si pasan más de ${a.opts.gap} días sin registro, se cuenta un episodio nuevo.`,
+        a.opts.metric === 'diasCenso' ? 'Duración del episodio: número de días en que el paciente figura en el censo con esa modalidad.' : 'Duración del episodio: días desde la fecha de instalación registrada (o el primer día en el censo si no hay fecha válida) hasta el último día en el censo.',
+        'Episodio en curso: sigue activo en el último día cargado; su duración real será mayor que la informada.',
+        'Contacto telefónico: entre los pacientes de la lista de llamados que correspondía llamar (se excluyen los que solo tienen "no llamar / protocolo" o "aún no corresponde llamar"), proporción con al menos un contacto exitoso.',
+        'Bomba elastomérica: el paciente sigue en la lista hasta el llamado posterior al retiro. Por eso la duración termina el día de retiro escrito en la nota ("retira hoy" = ese día; "retiró ayer" = el día anterior). Si la nota no lo indica, se usa el último día en la lista.',
+        'Alta del equipo: "alta equipo de dolor" en hospitalizados o "alta" como cierre de la nota de seguimiento telefónico.',
+        'EVA: valor máximo de dolor (0-10) escrito en las observaciones de llamado de cada paciente; se consideran todos los puntajes de la nota (p. ej., "EVA 3/10, intermitente a 8/10" = 8). Leve 0-3, moderado 4-6, severo 7-10.',
+        'Fármacos, procedimientos y altas: se detectan por palabras clave en texto libre. Son un mínimo: lo no escrito no se cuenta.',
+        'Formato: n/N (%) indica casos sobre el total de referencia; mediana (RIC) = mediana y rango intercuartílico p25-p75.',
+      ]);
+
+      /* ===== 2. Actividad ===== */
+      h1('Actividad asistencial');
+      const secAvg = s => a.daily.length ? a.daily.reduce((t, d) => t + d.sec[s], 0) / a.daily.length : 0;
+      const minDay = a.daily.reduce((m, d) => (!m || d.total < m.total ? d : m), null);
+      table(['Indicador', 'Valor'], [
+        ['Días de censo analizados', k.dias], ['Pacientes únicos', k.pacientes], ['Ingresos nuevos en el período', k.nuevos],
+        ['Ingresos nuevos promedio por día', f1(k.dias ? k.nuevos / k.dias : 0)], ['Días-paciente', k.diasPaciente],
+        ['Censo promedio total (pacientes/día)', f1(k.censoTotalProm)],
+        ...E.SECTIONS.map(s => [`  Promedio en ${s.toLowerCase()}`, f1(secAvg(s))]),
+        ['Día de mayor censo', k.censoMax.day != null ? `${E.fmtDate(k.censoMax.day)} (${k.censoMax.total})` : '-'],
+        ['Día de menor censo', minDay ? `${E.fmtDate(minDay.day)} (${minDay.total})` : '-'],
+        ['Pacientes con alta del equipo registrada', nN(k.altasEquipo, k.pacientes)],
+      ], { cols: { 0: { cellWidth: 110 } } });
+      chart('censo', 'Figura 1. Censo diario por sección.');
+      const WDN = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+      h2('Ingresos nuevos por día de la semana');
+      table(['Día', 'Días observados', 'Ingresos', 'Promedio por día'], [1, 2, 3, 4, 5, 6, 0].filter(i => a.weekdayNew[i].dias).map(i => [WDN[i], a.weekdayNew[i].dias, a.weekdayNew[i].n, f1(a.weekdayNew[i].n / a.weekdayNew[i].dias)]));
+      chart('ingresos', 'Figura 2. Promedio de ingresos nuevos según día de la semana.');
+
+      /* ===== Evolución mensual ===== */
+      const MS = state.months || monthlyStats(); const MF = MS.filter(m => !m.partial);
+      if (MS.length >= 2) {
+        h1('Evolución mensual');
+        para(MF.length >= 2 ? `Comparación de ${MF.length} meses. La última columna muestra la variación de ${MF[MF.length - 1].label} respecto de ${MF[MF.length - 2].label}. Los episodios se asignan al mes de su primer día en el censo.` : 'Solo hay un mes con datos suficientes; los meses con menos de 15 días de censo se informan como parciales y no se comparan.');
+        const lastM = MF[MF.length - 1], prevM = MF[MF.length - 2];
+        table(['Indicador', ...MS.map(m => m.label + (m.partial ? ' (parcial)' : '')), ...(MF.length >= 2 ? ['Variación'] : [])],
+          M_IND.map(([k, l, fmt, kind, nk]) => [l, ...MS.map(m => m[k] == null ? '-' : fmt(m[k]) + (nk && m[nk] ? ` (n=${m[nk]})` : '')), ...(MF.length >= 2 ? [mDelta(lastM[k], prevM[k], kind)] : [])]),
+          { fs: MS.length > 5 ? 7 : 8.2, cols: { 0: { cellWidth: 52 } }, note: 'pp = puntos porcentuales. Los meses parciales (menos de 15 días de censo) no entran en la variación.' });
+      }
+
+      /* ===== 3. Perfil ===== */
+      h1('Perfil de los pacientes');
+      const N = k.pacientes;
+      const ageAll = {}; E.AGE_GROUPS.forEach(g => (ageAll[g] = 0)); a.pats.forEach(p => (ageAll[p.grupo] = (ageAll[p.grupo] || 0) + 1));
+      const edades = a.pats.map(p => p.edad).filter(x => typeof x === 'number' && !isNaN(x)).sort((x, y) => x - y);
+      const qE = q => { if (!edades.length) return null; const pos = (edades.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos); return edades[lo] + (edades[hi] - edades[lo]) * (pos - lo); };
+      h2('Edad');
+      para(edades.length ? `Mediana de edad ${f1(qE(.5))} años (RIC ${f1(qE(.25))}-${f1(qE(.75))}; rango ${edades[0]}-${edades[edades.length - 1]}), con edad registrada en ${nN(edades.length, N)} pacientes.` : 'No hay edades registradas.');
+      const ageMods = Object.keys(a.ageByMod);
+      table(['Grupo etario', 'Total n/N (%)', ...ageMods], E.AGE_GROUPS.map(g => [g, nN(ageAll[g] || 0, N), ...ageMods.map(m => { const t = Object.values(a.ageByMod[m]).reduce((s, x) => s + x, 0); return nN(a.ageByMod[m][g] || 0, t); })]),
+        { fs: 8, note: 'Por modalidad, el denominador es el número de pacientes con esa modalidad; un paciente puede estar en más de una.' });
+      chart('edad', 'Figura 3. Grupo etario según modalidad analgésica.');
+      h2('Diagnóstico');
+      const dxRows = Object.entries(a.dxCount).sort((x, y) => y[1] - x[1]);
+      const dxMods = Object.keys(a.dxByMod);
+      table(['Categoría diagnóstica', 'Total n/N (%)', ...dxMods], dxRows.map(([c, n]) => [c, nN(n, N), ...dxMods.map(m => { const t = Object.values(a.dxByMod[m]).reduce((s, x) => s + x, 0); return nN(a.dxByMod[m][c] || 0, t); })]),
+        { fs: 8, note: 'Categoría asignada por palabras clave del diagnóstico escrito en el censo.' });
+      chart('diagnostico', 'Figura 4. Pacientes según categoría diagnóstica.');
+
+      /* ===== 4. Modalidades ===== */
+      h1('Analgesia por modalidad');
+      para(`Se analizaron ${a.eps.length} episodios en ${a.modsPresent.length} modalidades. ${a.opts.excludeOngoing ? 'Se excluyeron los episodios en curso.' : 'Los episodios en curso se incluyen y su duración está subestimada.'}`);
+      const rr = rangeRows(a);
+      table(['Modalidad', 'Episodios', 'Pacientes', 'Mediana (RIC), días', 'Media', 'Mín-máx', 'Días-dispositivo', 'En curso'],
+        rr.map(r => [r.m, r.n, r.pacientes, fmtMed(r), f1(r.media), r.min == null ? '-' : `${r.min}-${r.max}`, r.diasDispositivo != null ? r.diasDispositivo : (r.tot ? (a.byMod['PCA EV'].diasDispositivo + a.byMod['PCA Peridural'].diasDispositivo) : '-'), nN(r.enCurso, r.n)]),
+        { fs: 7.8, boldRows: rr.map((r, i) => (r.tot ? i : -1)), cols: { 0: { cellWidth: 40 } }, note: `Duración medida como ${pdfTxt(metricLabel()).toLowerCase()}.` });
+      h2('Distribución por rangos de duración');
+      table(['Modalidad', ...a.labels], rr.map(r => [r.m, ...r.counts.map(c => nN(c, r.n))]), { fs: 7.6, boldRows: rr.map((r, i) => (r.tot ? i : -1)), cols: { 0: { cellWidth: 40 } }, note: 'Cada celda: episodios en el rango / episodios de la modalidad (%).' });
+      chart('rangos', 'Figura 5. Porcentaje de episodios por rango de días, según modalidad.');
+      chart('duracion', 'Figura 6. Duración por modalidad: mediana, RIC y rango.');
+      chart('dispositivos', 'Figura 7. Pacientes activos por modalidad en cada día del censo.');
+
+      /* ===== 5. Multimodal ===== */
+      h1('Analgesia multimodal y procedimientos');
+      const adj = Object.entries(a.adjCount).sort((x, y) => y[1] - x[1]), adjNo = adj.filter(r => !r[1]).map(r => r[0].toLowerCase());
+      if (adj.some(r => r[1])) table(['Fármaco mencionado', 'Pacientes n/N (%)'], adj.filter(r => r[1]).map(([n, c]) => [n, nN(c, N)]), { note: 'Detectado por palabras clave en observaciones de texto libre. Representa un mínimo.' + (adjNo.length ? ' Sin menciones: ' + adjNo.join(', ') + '.' : '') });
+      else para('No se encontraron menciones de fármacos en las observaciones.');
+      const procs = Object.entries(a.procCount).sort((x, y) => y[1] - x[1]), procNo = procs.filter(r => !r[1]).map(r => r[0].toLowerCase());
+      const procRows = [...procs.filter(r => r[1]).map(([n, c]) => [n, nN(c, N)]), ...(k.altasEquipo ? [['Alta del equipo de dolor', nN(k.altasEquipo, N)]] : [])];
+      if (procRows.length) table(['Procedimiento o evento mencionado', 'Pacientes n/N (%)'], procRows, { note: procNo.length ? 'Sin menciones: ' + procNo.join(', ') + (k.altasEquipo ? '' : ', alta del equipo de dolor') + '.' : null });
+      else note('No se encontraron menciones de procedimientos ni de alta del equipo de dolor en las observaciones.');
+      chart('adyuvantes', 'Figura 8. Fármacos mencionados en las observaciones.');
+
+      /* ===== 6. Teléfono ===== */
+      h1('Seguimiento telefónico');
+      if (!k.llamadaPacientes) para('No hubo pacientes en la lista de llamados durante el período.');
+      else {
+        table(['Indicador', 'Valor'], [
+          ['Pacientes en la lista de llamados', k.llamadaPacientes],
+          ['Pacientes que correspondía llamar (elegibles)', nN(k.elegibles, k.llamadaPacientes)],
+          ['Contactados al menos una vez', nN(k.contactados, k.elegibles)],
+          ['Nunca contestaron', nN(k.nuncaContactados, k.elegibles)],
+          ['Con EVA registrada', nN(k.evaN, k.llamadaPacientes)],
+        ], { cols: { 0: { cellWidth: 110 } } });
+        const totCalls = Object.values(a.callStatusCount).reduce((s, x) => s + x, 0);
+        h2('Resultado de los registros de llamado');
+        table(['Estado', 'Notas n/N (%)'], Object.entries(a.callStatusCount).filter(r => r[1]).map(([s, c]) => [s, nN(c, totCalls)]), { note: 'Unidad: nota de llamado nueva. Las notas copiadas sin cambios del día anterior no se cuentan como un llamado nuevo.' });
+        h2('Dolor reportado (EVA máxima por paciente)');
+        table(['Categoría', 'Pacientes n/N (%)'], Object.entries(a.evaBands).map(([b, c]) => [b, nN(c, k.evaN)]), {});
+        const totSedes = Object.values(a.sedes).reduce((s, x) => s + x, 0);
+        h2('Sede de origen');
+        table(['Sede', 'Pacientes n/N (%)'], Object.entries(a.sedes).filter(r => r[1]).sort((x, y) => y[1] - x[1]).map(([s, c]) => [s, nN(c, totSedes)]), {});
+        chart('llamados', 'Figura 9. Resultado de los registros de llamado.');
+        chart('eva', 'Figura 10. EVA máxima reportada por teléfono.');
+      }
+
+      /* ===== 7. Calidad y limitaciones ===== */
+      h1('Calidad de datos y limitaciones');
+      if (a.issues.length) {
+        const byT = {}; a.issues.forEach(i => (byT[i.tipo] = (byT[i.tipo] || 0) + 1));
+        table(['Tipo de observación', 'Casos'], Object.entries(byT).sort((x, y) => y[1] - x[1]));
+        h2('Detalle');
+        table(['Tipo', 'Detalle'], a.issues.map(i => [i.tipo, i.detalle]), { left: true, fs: 7.6, cols: { 0: { cellWidth: 38 } } });
+      } else para('No se detectaron inconsistencias al consolidar los archivos.');
+      h2('Limitaciones');
+      bullets([
+        'Los datos provienen de planillas de censo de llenado manual; errores de digitación en RUT, fechas o modalidad afectan los conteos.',
+        'Fármacos, procedimientos, EVA y estado de llamado se extraen de texto libre: lo no registrado no se cuenta y la redacción puede inducir errores de clasificación.',
+        a.opts.excludeOngoing ? 'Se excluyeron los episodios en curso al cierre del período.' : 'Los episodios en curso al cierre del período tienen duraciones subestimadas.',
+        'Los días sin planilla cargada no se pueden distinguir de días sin pacientes.',
+        'Las cifras son descriptivas; las diferencias entre modalidades no ajustan por tipo de cirugía, edad ni gravedad.',
+      ]);
+
+      /* ===== Anexo ===== */
+      newPage(); secN = 0; doc.setFont('helvetica', 'bold'); doc.setFontSize(13.5); setInk(BRAND); doc.text('Anexo A. Listado de episodios', M, y); y += 2.5; doc.setDrawColor(BRAND2[0], BRAND2[1], BRAND2[2]); doc.setLineWidth(.5); doc.line(M, y, M + 22, y); doc.setLineWidth(.2); y += 6;
+      note(`${a.eps.length} episodios ordenados por fecha de inicio. ${anonOn ? 'Pacientes identificados por iniciales y código.' : 'Contiene datos identificables: no distribuir fuera del equipo tratante.'}`);
+      table(['ID', 'Paciente', 'Edad', 'Modalidad', 'Inicio', 'Último día', 'Días', 'Rango', 'En curso', 'EVA'],
+        a.eps.map(e => { const m = a.opts.metric === 'diasCenso' ? e.diasCenso : e.dias; let ri = a.br.length; for (let i = 0; i < a.br.length; i++) if (m <= a.br[i]) { ri = i; break; } return [state.anonMap.get(e.key) || '', who(e.key, e.nombre), e.edad == null ? '' : e.edad < 2 ? Math.round(e.edad * 12) + ' m' : Math.floor(e.edad), e.mod, E.fmtDate(e.start), E.fmtDate(e.last), m, a.labels[ri], e.enCurso ? 'Sí' : '', e.eva == null ? '' : e.eva]; }),
+        { fs: 7.2, left: true, blank: true, cols: { 0: { cellWidth: 12 }, 1: { cellWidth: 42 }, 2: { cellWidth: 12, halign: 'right' }, 6: { cellWidth: 10, halign: 'right' }, 9: { cellWidth: 10, halign: 'right' } } });
+
+      /* ===== encabezados y pies ===== */
+      const total = doc.getNumberOfPages();
+      for (let p = 1; p <= total; p++) {
+        doc.setPage(p);
+        if (p > 1) { doc.setFillColor(BRAND[0], BRAND[1], BRAND[2]); doc.rect(0, 0, W, 14, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(255, 255, 255); doc.text(T('Equipo de Dolor - Informe de seguimiento'), M, 9); doc.setFont('helvetica', 'normal'); doc.text(T(periodo), W - M, 9, { align: 'right' }); }
+        doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(.2); doc.line(M, H - 13, W - M, H - 13);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); setInk(MUTED);
+        doc.text(T(`Red de Salud UC CHRISTUS - Equipo de Dolor  -  ${anonOn ? 'Datos anonimizados' : 'Uso interno, contiene datos de pacientes'}  -  Generado ${genTxt}`), M, H - 8);
+        doc.text(`Página ${p} de ${total}`, W - M, H - 8, { align: 'right' });
+      }
+      doc.setProperties({ title: 'Equipo de Dolor - Informe de seguimiento ' + periodo, subject: 'Informe de seguimiento del Equipo de Dolor', author: 'Red de Salud UC CHRISTUS', creator: 'Dashboard Equipo de Dolor' });
+      await saveFile(`${fileStem()}_informe.pdf`, doc.output('blob'));
+    } catch (e) { console.error(e); toast('No se pudo generar el PDF: ' + e.message, 5000); }
+    busy(false);
+  }
+
+  /* ---------- eventos ---------- */
+  initCards();
+  $('#btnLoad').onclick = () => $('#file').click();
+  $('#drop').onclick = () => $('#file').click();
+  $('#file').onchange = e => { loadFiles(e.target.files); e.target.value = ''; };
+  ['dragover', 'dragenter'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); $('#drop').classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (ev === 'drop' || e.target === document.documentElement) $('#drop').classList.remove('over'); }));
+  document.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files.length) loadFiles(e.dataTransfer.files); });
+  ['#fFrom', '#fTo', '#fBreaks', '#fMetric', '#fGap', '#fOngoing', '#fSOS'].forEach(s => $(s).addEventListener('change', () => state.data && recompute()));
+  $('#fAnon').addEventListener('change', () => state.a && renderEpisodes(false));
+  $('#epSearch').addEventListener('input', () => renderEpisodes(false));
+  $('#epMod').addEventListener('change', () => renderEpisodes(false));
+  $('#epRange').addEventListener('change', () => renderEpisodes(false));
+  $('#btnTheme').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = state.theme; try { localStorage.setItem('pd-theme', state.theme); } catch (e) {} if (state.a) renderAll(); };
+  $('#btnXlsx').onclick = exportExcel; $('#btnPdf').onclick = exportPDF; const menu = $('#pngMenu');
+  const closeMenu = () => { menu.classList.add('hidden'); $('#btnZip').setAttribute('aria-expanded', 'false'); };
+  $('#btnZip').onclick = e => { e.stopPropagation(); const open = menu.classList.toggle('hidden'); $('#btnZip').setAttribute('aria-expanded', String(!open)); };
+  document.addEventListener('click', e => { if (!e.target.closest('.menuwrap')) closeMenu(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+  $('#pngSep').onclick = () => { closeMenu(); exportSeparate(); };
+  $('#pngZip').onclick = () => { closeMenu(); exportZip(); };
+  $('#copyRange').onclick = async () => {
+    const a = state.a, rows = rangeRows(a);
+    const tsv = [['Modalidad', 'Episodios', 'Pacientes', ...a.labels, 'Mediana', 'RIC', 'Media', 'Máx', 'En curso'].join('\t'), ...rows.map(r => [r.m, r.n, r.pacientes, ...r.counts.map((c, i) => `${c} (${f1(r.pct[i])}%)`), f1(r.mediana), `${f1(r.p25)}–${f1(r.p75)}`, f1(r.media), r.max, r.enCurso].join('\t'))].join('\n');
+    try { await navigator.clipboard.writeText(tsv); toast('Tabla copiada: pégala en Excel o Word'); } catch (e) { toast('No se pudo copiar en este navegador'); }
+  };
+  window.__dash = { state, loadFiles, renderPNG, exportExcel, exportPDF, exportZip };
+})();
+
+</script>
+</body>
+</html>
